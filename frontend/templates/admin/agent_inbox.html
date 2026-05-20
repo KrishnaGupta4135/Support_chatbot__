@@ -1,0 +1,23 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin · Agent inbox{% endblock %}
+{% block admin_content %}
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold">Live-agent inbox</h1>
+    <form method="post" action="{{ url_for('admin.agent_claim') }}">
+      <button class="btn" type="submit">Claim next</button>
+    </form>
+  </div>
+
+  <div class="card p-4">
+    <h2 class="mb-2 text-lg font-medium">Pending sessions ({{ queue|length }})</h2>
+    {% if queue %}
+      <ul class="space-y-1 text-sm">
+        {% for sid in queue %}
+          <li class="rounded border border-slate-200 px-3 py-2 font-mono text-xs">{{ sid }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-slate-500">Nothing to claim.</p>
+    {% endif %}
+  </div>
+{% endblock %}

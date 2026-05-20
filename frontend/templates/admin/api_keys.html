@@ -1,0 +1,49 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin · API keys{% endblock %}
+{% block admin_content %}
+  <h1 class="mb-6 text-2xl font-semibold">External API keys</h1>
+  <div class="grid gap-6 md:grid-cols-2">
+    <form class="card p-4" method="post" action="{{ url_for('admin.api_keys_save') }}">
+      <h2 class="mb-3 text-lg font-medium">Add / update</h2>
+      <select class="input mb-2" name="provider">
+        <option value="openai">openai</option>
+        <option value="ollama">ollama</option>
+        <option value="smtp">smtp</option>
+      </select>
+      <input class="input mb-2" name="label" placeholder="label (optional)" />
+      <input class="input mb-2" name="value" placeholder="secret value" required />
+      <button class="btn" type="submit">Save</button>
+    </form>
+
+    <div class="card p-4">
+      <h2 class="mb-3 text-lg font-medium">Configured keys</h2>
+      <ul class="space-y-2 text-sm">
+        {% for k in api_keys %}
+          <li class="rounded border border-slate-200 p-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-mono">{{ k.provider }}</span>
+                {% if k.label %}<span class="ml-2 text-xs text-slate-500">{{ k.label }}</span>{% endif %}
+                <div class="text-xs text-slate-500">value: {{ k.masked_value or '—' }}</div>
+                {% if k.last_test_status %}
+                  <div class="text-xs text-slate-400">last test: {{ k.last_test_status }}</div>
+                {% endif %}
+              </div>
+              <div class="flex flex-col gap-1">
+                <form method="post" action="{{ url_for('admin.api_keys_test', provider=k.provider) }}">
+                  <button class="btn-secondary px-2 py-1 text-xs" type="submit">Test</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.api_keys_delete', provider=k.provider) }}"
+                      onsubmit="return confirm('Delete this key?');">
+                  <button class="px-2 py-1 text-xs text-rose-600 hover:underline" type="submit">Delete</button>
+                </form>
+              </div>
+            </div>
+          </li>
+        {% else %}
+          <li class="text-slate-500">No keys yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endblock %}

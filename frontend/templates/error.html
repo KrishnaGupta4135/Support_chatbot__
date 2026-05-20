@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error · Support Chatbot{% endblock %}
+{% block content %}
+  <div class="card mx-auto max-w-lg p-6 text-center">
+    <h1 class="text-2xl font-semibold text-rose-600">Backend error ({{ status }})</h1>
+    <p class="mt-4 whitespace-pre-wrap text-sm text-slate-700">{{ error }}</p>
+    <a href="{{ url_for('chat.index') }}" class="btn mt-6 inline-block">Back to chat</a>
+  </div>
+{% endblock %}

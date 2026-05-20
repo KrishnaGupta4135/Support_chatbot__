@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Create account · Support Chatbot{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-md">
+    <form class="card p-6" method="post" action="{{ url_for('auth.register') }}">
+      <h1 class="mb-6 text-2xl font-semibold">Create your account</h1>
+      <label class="mb-3 block">
+        <span class="mb-1 block text-sm text-slate-600">Name</span>
+        <input class="input" name="name" required value="{{ name or '' }}" />
+      </label>
+      <label class="mb-3 block">
+        <span class="mb-1 block text-sm text-slate-600">Email</span>
+        <input class="input" type="email" name="email" required value="{{ email or '' }}" />
+      </label>
+      <label class="mb-4 block">
+        <span class="mb-1 block text-sm text-slate-600">Password (8+ chars)</span>
+        <input class="input" type="password" name="password" minlength="8" required />
+      </label>
+      <button class="btn w-full" type="submit">Create account</button>
+      <p class="mt-4 text-center text-xs text-slate-500">
+        Already have an account? <a class="text-brand-600 hover:underline" href="{{ url_for('auth.login') }}">Sign in</a>.
+      </p>
+    </form>
+  </div>
+{% endblock %}

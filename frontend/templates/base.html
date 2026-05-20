@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Support Chatbot{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: { 500: "#3b82f6", 600: "#2563eb", 700: "#1d4ed8" },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <nav class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <a href="{{ url_for('chat.index') }}" class="text-lg font-semibold">Support Chatbot</a>
+        <div class="flex items-center gap-3 text-sm">
+          <a href="{{ url_for('chat.index') }}" class="text-slate-600 hover:text-slate-900">Chat</a>
+          {% if current_user and current_user.role in ('admin', 'agent') %}
+            <a href="{{ url_for('admin.overview') }}" class="text-slate-600 hover:text-slate-900">Admin</a>
+          {% endif %}
+          {% if current_user %}
+            <span class="text-slate-500">{{ current_user.email }} ({{ current_user.role }})</span>
+            <a href="{{ url_for('auth.logout') }}" class="btn-secondary">Sign out</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn-secondary">Sign in</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <div class="mx-auto max-w-6xl px-4 py-6">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-4 space-y-2">
+            {% for category, msg in messages %}
+              <div class="rounded-md px-3 py-2 text-sm
+                {% if category == 'error' %}bg-rose-50 text-rose-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

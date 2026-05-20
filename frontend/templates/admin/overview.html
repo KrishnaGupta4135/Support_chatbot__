@@ -1,0 +1,26 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin · Overview{% endblock %}
+{% block admin_content %}
+  <h1 class="mb-6 text-2xl font-semibold">Overview</h1>
+  {% if not data %}
+    <p class="text-slate-500">Couldn't load metrics. Is the backend reachable?</p>
+  {% else %}
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {% set stats = [
+        ('Conversations',    data.total_conversations),
+        ('Messages',         data.total_messages),
+        ('Avg response (ms)', data.avg_response_time_ms|round(0)|int),
+        ('Escalation rate',  '%.1f' % (data.escalation_rate * 100) ~ '%'),
+        ('Helpful 👍',       data.feedback_helpful),
+        ('Not helpful 👎',   data.feedback_not_helpful),
+        ('Active users (7d)',data.daily_active_users),
+      ] %}
+      {% for label, value in stats %}
+        <div class="card p-4">
+          <div class="text-xs uppercase tracking-wider text-slate-500">{{ label }}</div>
+          <div class="mt-1 text-2xl font-semibold">{{ value }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

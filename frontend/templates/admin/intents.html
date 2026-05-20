@@ -1,0 +1,38 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin · Intents{% endblock %}
+{% block admin_content %}
+  <h1 class="mb-6 text-2xl font-semibold">Intents</h1>
+  <div class="grid gap-6 md:grid-cols-2">
+    <form class="card p-4" method="post" action="{{ url_for('admin.intents_create') }}">
+      <h2 class="mb-3 text-lg font-medium">New intent</h2>
+      <input class="input mb-2" name="name" placeholder="name (e.g. order_status)" required />
+      <input class="input mb-2" name="description" placeholder="description (optional)" />
+      <textarea class="input mb-2 h-24" name="training_examples"
+                placeholder="training examples — one per line"></textarea>
+      <textarea class="input mb-2 h-20" name="response_template"
+                placeholder="response template (optional, injected into the LLM prompt)"></textarea>
+      <button class="btn" type="submit">Create</button>
+    </form>
+
+    <div class="card p-4">
+      <h2 class="mb-3 text-lg font-medium">Existing intents ({{ intents|length }})</h2>
+      <ul class="space-y-2 text-sm">
+        {% for i in intents %}
+          <li class="rounded border border-slate-200 p-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono">{{ i.name }}</span>
+              <form method="post" action="{{ url_for('admin.intents_delete', intent_id=i.id) }}"
+                    onsubmit="return confirm('Delete intent?');">
+                <button class="text-xs text-rose-600 hover:underline" type="submit">delete</button>
+              </form>
+            </div>
+            {% if i.description %}<div class="mt-1 text-xs text-slate-500">{{ i.description }}</div>{% endif %}
+            <div class="mt-1 text-xs text-slate-400">{{ i.training_examples|length }} examples</div>
+          </li>
+        {% else %}
+          <li class="text-slate-500">No intents yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endblock %}

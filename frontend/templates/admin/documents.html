@@ -1,0 +1,55 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin · Documents{% endblock %}
+{% block admin_content %}
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold">Documents</h1>
+    <form method="post" action="{{ url_for('admin.documents_upload') }}" enctype="multipart/form-data" class="flex items-center gap-2">
+      <input type="file" name="file" required accept=".pdf,.docx,.txt,.md,.csv,.xlsx" class="text-sm" />
+      <button class="btn" type="submit">Upload</button>
+    </form>
+  </div>
+
+  <div class="card overflow-hidden">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-100 text-xs uppercase text-slate-500">
+        <tr>
+          <th class="px-4 py-2">File</th>
+          <th class="px-4 py-2">Status</th>
+          <th class="px-4 py-2">Chunks</th>
+          <th class="px-4 py-2">Size</th>
+          <th class="px-4 py-2"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in documents %}
+          <tr class="border-t border-slate-200">
+            <td class="px-4 py-2">{{ d.filename }}</td>
+            <td class="px-4 py-2">
+              <span class="rounded px-2 py-0.5 text-xs
+                {% if d.upload_status == 'indexed' %}bg-emerald-100 text-emerald-700
+                {% elif d.upload_status == 'processing' %}bg-amber-100 text-amber-700
+                {% elif d.upload_status == 'failed' %}bg-rose-100 text-rose-700
+                {% else %}bg-slate-100 text-slate-700{% endif %}">
+                {{ d.upload_status }}
+              </span>
+              {% if d.error %}<div class="text-xs text-rose-500">{{ d.error }}</div>{% endif %}
+            </td>
+            <td class="px-4 py-2">{{ d.chunk_count }}</td>
+            <td class="px-4 py-2">{{ '%.1f' % (d.size_bytes / 1024) }} KB</td>
+            <td class="px-4 py-2 text-right">
+              <form method="post" action="{{ url_for('admin.documents_reindex', doc_id=d.id) }}" class="inline">
+                <button class="text-brand-600 hover:underline" type="submit">reindex</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.documents_delete', doc_id=d.id) }}" class="inline"
+                    onsubmit="return confirm('Delete this document?');">
+                <button class="ml-2 text-rose-600 hover:underline" type="submit">delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No documents uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

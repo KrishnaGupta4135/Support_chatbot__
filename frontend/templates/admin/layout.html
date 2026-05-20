@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="grid gap-6 md:grid-cols-[200px_1fr]">
+    <aside class="card p-3 text-sm">
+      <nav class="flex flex-col gap-1">
+        {% set links = [
+          ('admin.overview',   'Overview'),
+          ('admin.documents',  'Documents'),
+          ('admin.intents',    'Intents'),
+          ('admin.api_keys',   'API keys'),
+          ('admin.users',      'Users'),
+          ('admin.agent_inbox','Agent inbox'),
+          ('admin.analytics',  'Analytics'),
+        ] %}
+        {% for endpoint, label in links %}
+          <a href="{{ url_for(endpoint) }}"
+             class="rounded-md px-3 py-2 transition
+             {% if request.endpoint == endpoint %}bg-brand-600 text-white{% else %}text-slate-700 hover:bg-slate-100{% endif %}">
+            {{ label }}
+          </a>
+        {% endfor %}
+      </nav>
+    </aside>
+    <main>
+      {% block admin_content %}{% endblock %}
+    </main>
+  </div>
+{% endblock %}

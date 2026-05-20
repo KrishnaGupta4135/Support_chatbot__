@@ -1,0 +1,39 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin · Users{% endblock %}
+{% block admin_content %}
+  <h1 class="mb-6 text-2xl font-semibold">Users</h1>
+  <div class="grid gap-6 md:grid-cols-[1fr_2fr]">
+    <form class="card p-4" method="post" action="{{ url_for('admin.users_create') }}">
+      <h2 class="mb-3 text-lg font-medium">Create user / agent</h2>
+      <input class="input mb-2" name="name" placeholder="full name" required />
+      <input class="input mb-2" type="email" name="email" placeholder="email" required />
+      <input class="input mb-2" type="password" name="password" placeholder="password (8+ chars)" minlength="8" required />
+      <select class="input mb-2" name="role">
+        <option value="user">user</option>
+        <option value="agent">agent</option>
+        <option value="admin">admin</option>
+      </select>
+      <button class="btn" type="submit">Create</button>
+    </form>
+
+    <div class="card overflow-hidden">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-100 text-xs uppercase text-slate-500">
+          <tr><th class="px-4 py-2">Name</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Role</th><th class="px-4 py-2">Active</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr class="border-t border-slate-200">
+              <td class="px-4 py-2">{{ u.name }}</td>
+              <td class="px-4 py-2">{{ u.email }}</td>
+              <td class="px-4 py-2">{{ u.role }}</td>
+              <td class="px-4 py-2">{{ 'yes' if u.is_active else 'no' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">No users.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
