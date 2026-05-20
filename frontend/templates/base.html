@@ -4,56 +4,80 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}Support Chatbot{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
     <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              brand: { 500: "#3b82f6", 600: "#2563eb", 700: "#1d4ed8" },
-            },
-          },
-        },
-      };
+      // Apply theme immediately to avoid FOUC
+      (function () {
+        const t = localStorage.getItem("support_chatbot_theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+      tailwind.config = { darkMode: "class" };
     </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234f46e5'/><stop offset='1' stop-color='%237c3aed'/></linearGradient></defs><path fill='url(%23g)' d='M12 2a9 9 0 0 0-9 9v4a4 4 0 0 0 4 4h1v-7H4v-1a8 8 0 1 1 16 0v1h-4v7h1a4 4 0 0 0 4-4v-4a9 9 0 0 0-9-9Z'/></svg>" />
   </head>
-  <body class="min-h-screen bg-slate-50 text-slate-900">
-    <nav class="border-b border-slate-200 bg-white">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <a href="{{ url_for('chat.index') }}" class="text-lg font-semibold">Support Chatbot</a>
-        <div class="flex items-center gap-3 text-sm">
-          <a href="{{ url_for('chat.index') }}" class="text-slate-600 hover:text-slate-900">Chat</a>
+  <body>
+    {% block layout %}
+      <!-- Default top nav layout (auth + chat pages). Admin overrides this block. -->
+      <header class="topbar">
+        <a href="{{ url_for('chat.index') }}" class="flex items-center gap-2 text-sm font-semibold" style="color:var(--text)">
+          <span class="avatar" style="width:2rem;height:2rem">
+            <i data-lucide="bot" style="width:1.05rem;height:1.05rem"></i>
+          </span>
+          <span>Support<span class="brand-text">Chat</span></span>
+        </a>
+        <div class="flex items-center gap-2">
           {% if current_user and current_user.role in ('admin', 'agent') %}
-            <a href="{{ url_for('admin.overview') }}" class="text-slate-600 hover:text-slate-900">Admin</a>
+            <a class="btn-ghost" href="{{ url_for('admin.overview') }}">
+              <i data-lucide="layout-dashboard"></i> Admin
+            </a>
           {% endif %}
+          <button class="btn-ghost" type="button" onclick="toggleTheme()" title="Toggle theme">
+            <i data-lucide="sun-moon"></i>
+          </button>
           {% if current_user %}
-            <span class="text-slate-500">{{ current_user.email }} ({{ current_user.role }})</span>
-            <a href="{{ url_for('auth.logout') }}" class="btn-secondary">Sign out</a>
+            <div class="hidden sm:flex items-center gap-2 px-2">
+              <span class="avatar">{{ (current_user.name or current_user.email)[:1]|upper }}</span>
+              <div class="text-xs leading-tight">
+                <div style="color:var(--text)">{{ current_user.name or current_user.email }}</div>
+                <div class="muted">{{ current_user.role }}</div>
+              </div>
+            </div>
+            <a class="btn-secondary" href="{{ url_for('auth.logout') }}">
+              <i data-lucide="log-out"></i> Sign out
+            </a>
           {% else %}
-            <a href="{{ url_for('auth.login') }}" class="btn-secondary">Sign in</a>
+            <a class="btn-secondary" href="{{ url_for('auth.login') }}">
+              <i data-lucide="log-in"></i> Sign in
+            </a>
           {% endif %}
         </div>
-      </div>
-    </nav>
+      </header>
 
-    <div class="mx-auto max-w-6xl px-4 py-6">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div class="mb-4 space-y-2">
-            {% for category, msg in messages %}
-              <div class="rounded-md px-3 py-2 text-sm
-                {% if category == 'error' %}bg-rose-50 text-rose-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
-                {{ msg }}
-              </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
+      <main class="px-4 py-6 md:px-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mb-4 max-w-3xl mx-auto space-y-2">
+              {% for category, msg in messages %}
+                <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
+                  <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
+                  <div>{{ msg }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    {% endblock %}
 
-      {% block content %}{% endblock %}
-    </div>
-
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
     {% block scripts %}{% endblock %}
   </body>
 </html>

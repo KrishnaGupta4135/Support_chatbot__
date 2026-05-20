@@ -1,23 +1,43 @@
 {% extends "admin/layout.html" %}
-{% block title %}Admin · Agent inbox{% endblock %}
+{% block title %}Agent inbox · Admin{% endblock %}
+{% block crumb %}Workspace{% endblock %}
+{% block page_title %}Live-agent inbox{% endblock %}
 {% block admin_content %}
-  <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-semibold">Live-agent inbox</h1>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;gap:1rem">
+    <p class="muted" style="max-width:48rem;font-size:0.9rem;margin:0">
+      Conversations escalated by the AI land here. Claim the next one and reply through the agent reply
+      endpoint.
+    </p>
     <form method="post" action="{{ url_for('admin.agent_claim') }}">
-      <button class="btn" type="submit">Claim next</button>
+      <button class="btn"><i data-lucide="hand"></i> Claim next</button>
     </form>
   </div>
 
-  <div class="card p-4">
-    <h2 class="mb-2 text-lg font-medium">Pending sessions ({{ queue|length }})</h2>
+  <div class="card" style="padding:1.25rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <h3 style="font-size:1rem;font-weight:600">
+        <i data-lucide="inbox" style="width:1.05rem;height:1.05rem;color:var(--brand-600);vertical-align:-2px"></i>
+        Pending sessions
+      </h3>
+      <span class="badge badge-warning"><span class="dot"></span>{{ queue|length }} waiting</span>
+    </div>
     {% if queue %}
-      <ul class="space-y-1 text-sm">
+      <ul style="display:flex;flex-direction:column;gap:0.5rem">
         {% for sid in queue %}
-          <li class="rounded border border-slate-200 px-3 py-2 font-mono text-xs">{{ sid }}</li>
+          <li style="display:flex;align-items:center;justify-content:space-between;padding:0.65rem 0.85rem;border:1px solid var(--border);border-radius:10px">
+            <div style="display:flex;align-items:center;gap:0.6rem">
+              <span class="stat-icon" style="width:1.8rem;height:1.8rem"><i data-lucide="message-square-warning" style="width:0.95rem;height:0.95rem"></i></span>
+              <span style="font-family:ui-monospace,monospace;font-size:0.8rem">{{ sid }}</span>
+            </div>
+            <span class="badge badge-warning"><span class="dot"></span>Awaiting agent</span>
+          </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="text-slate-500">Nothing to claim.</p>
+      <div style="text-align:center;padding:2.5rem;color:var(--text-muted)">
+        <i data-lucide="inbox" style="width:1.5rem;height:1.5rem"></i>
+        <p style="margin-top:0.5rem">Inbox zero. The bot is handling everything on its own.</p>
+      </div>
     {% endif %}
   </div>
 {% endblock %}

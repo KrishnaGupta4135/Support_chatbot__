@@ -1,36 +1,76 @@
 {% extends "admin/layout.html" %}
-{% block title %}Admin · Users{% endblock %}
+{% block title %}Users · Admin{% endblock %}
+{% block crumb %}Settings{% endblock %}
+{% block page_title %}Users{% endblock %}
 {% block admin_content %}
-  <h1 class="mb-6 text-2xl font-semibold">Users</h1>
-  <div class="grid gap-6 md:grid-cols-[1fr_2fr]">
-    <form class="card p-4" method="post" action="{{ url_for('admin.users_create') }}">
-      <h2 class="mb-3 text-lg font-medium">Create user / agent</h2>
-      <input class="input mb-2" name="name" placeholder="full name" required />
-      <input class="input mb-2" type="email" name="email" placeholder="email" required />
-      <input class="input mb-2" type="password" name="password" placeholder="password (8+ chars)" minlength="8" required />
-      <select class="input mb-2" name="role">
-        <option value="user">user</option>
-        <option value="agent">agent</option>
-        <option value="admin">admin</option>
-      </select>
-      <button class="btn" type="submit">Create</button>
+  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:1.25rem">
+    <form class="card" style="padding:1.25rem" method="post" action="{{ url_for('admin.users_create') }}">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">
+        <i data-lucide="user-plus" style="width:1.05rem;height:1.05rem;color:var(--brand-600);vertical-align:-2px"></i>
+        Add user
+      </h3>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Full name</span>
+        <input class="input" name="name" required />
+      </label>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Email</span>
+        <input class="input" type="email" name="email" required />
+      </label>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Password</span>
+        <input class="input" type="password" name="password" minlength="8" required placeholder="at least 8 characters" />
+      </label>
+      <label style="display:block;margin-bottom:1rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Role</span>
+        <select class="select" name="role">
+          <option value="user">User</option>
+          <option value="agent">Agent</option>
+          <option value="admin">Admin</option>
+        </select>
+      </label>
+      <button class="btn"><i data-lucide="check"></i> Create user</button>
     </form>
 
-    <div class="card overflow-hidden">
-      <table class="w-full text-left text-sm">
-        <thead class="bg-slate-100 text-xs uppercase text-slate-500">
-          <tr><th class="px-4 py-2">Name</th><th class="px-4 py-2">Email</th><th class="px-4 py-2">Role</th><th class="px-4 py-2">Active</th></tr>
+    <div class="card" style="overflow:hidden">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+          </tr>
         </thead>
         <tbody>
           {% for u in users %}
-            <tr class="border-t border-slate-200">
-              <td class="px-4 py-2">{{ u.name }}</td>
-              <td class="px-4 py-2">{{ u.email }}</td>
-              <td class="px-4 py-2">{{ u.role }}</td>
-              <td class="px-4 py-2">{{ 'yes' if u.is_active else 'no' }}</td>
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:0.6rem">
+                  <span class="avatar">{{ (u.name or u.email)[:1]|upper }}</span>
+                  <span style="font-weight:500">{{ u.name }}</span>
+                </div>
+              </td>
+              <td>{{ u.email }}</td>
+              <td>
+                {% if u.role == 'admin' %}
+                  <span class="badge badge-brand"><span class="dot"></span>Admin</span>
+                {% elif u.role == 'agent' %}
+                  <span class="badge badge-success"><span class="dot"></span>Agent</span>
+                {% else %}
+                  <span class="badge badge-neutral"><span class="dot"></span>User</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if u.is_active %}
+                  <span class="badge badge-success"><span class="dot"></span>Active</span>
+                {% else %}
+                  <span class="badge badge-danger"><span class="dot"></span>Disabled</span>
+                {% endif %}
+              </td>
             </tr>
           {% else %}
-            <tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">No users.</td></tr>
+            <tr><td colspan="4" class="muted" style="padding:2rem;text-align:center">No users yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>

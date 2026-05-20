@@ -1,25 +1,97 @@
 {% extends "base.html" %}
 {% block title %}Create account · Support Chatbot{% endblock %}
-{% block content %}
-  <div class="mx-auto max-w-md">
-    <form class="card p-6" method="post" action="{{ url_for('auth.register') }}">
-      <h1 class="mb-6 text-2xl font-semibold">Create your account</h1>
-      <label class="mb-3 block">
-        <span class="mb-1 block text-sm text-slate-600">Name</span>
-        <input class="input" name="name" required value="{{ name or '' }}" />
-      </label>
-      <label class="mb-3 block">
-        <span class="mb-1 block text-sm text-slate-600">Email</span>
-        <input class="input" type="email" name="email" required value="{{ email or '' }}" />
-      </label>
-      <label class="mb-4 block">
-        <span class="mb-1 block text-sm text-slate-600">Password (8+ chars)</span>
-        <input class="input" type="password" name="password" minlength="8" required />
-      </label>
-      <button class="btn w-full" type="submit">Create account</button>
-      <p class="mt-4 text-center text-xs text-slate-500">
-        Already have an account? <a class="text-brand-600 hover:underline" href="{{ url_for('auth.login') }}">Sign in</a>.
-      </p>
-    </form>
+{% block layout %}
+  <div class="auth-shell">
+    <aside class="auth-marketing">
+      <div style="position:relative;z-index:1">
+        <div style="display:flex;align-items:center;gap:0.6rem;font-size:1.1rem;font-weight:600">
+          <span class="avatar" style="background:rgb(255 255 255 / 0.18)"><i data-lucide="bot"></i></span>
+          SupportChat
+        </div>
+      </div>
+      <div style="position:relative;z-index:1">
+        <h1 style="font-size:2.25rem;font-weight:600;line-height:1.15;margin-bottom:1rem">
+          Join in seconds.<br/>Get going today.
+        </h1>
+        <p style="opacity:0.85;max-width:32rem;font-size:0.95rem">
+          One account unlocks chat, document uploads, conversation history, and (for admins) the full operations console.
+        </p>
+        <div class="auth-feature">
+          <div class="icon-wrap"><i data-lucide="shield-check"></i></div>
+          <div>
+            <div style="font-weight:500">Secure by default</div>
+            <div style="opacity:0.75;font-size:0.85rem">JWT auth · bcrypt passwords · Fernet-encrypted secrets.</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="icon-wrap"><i data-lucide="layers"></i></div>
+          <div>
+            <div style="font-weight:500">No vendor lock-in</div>
+            <div style="opacity:0.75;font-size:0.85rem">Bring your own OpenAI key. Self-host anywhere.</div>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;z-index:1;opacity:0.7;font-size:0.8rem">© 2026 SupportChat</div>
+    </aside>
+
+    <section class="auth-form-side">
+      <div style="width:100%;max-width:24rem">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+          <button class="btn-ghost" type="button" onclick="toggleTheme()" title="Toggle theme">
+            <i data-lucide="sun-moon"></i>
+          </button>
+        </div>
+
+        <h2 style="font-size:1.5rem;font-weight:600">Create your account</h2>
+        <p class="muted" style="font-size:0.9rem;margin-top:0.25rem;margin-bottom:1.5rem">
+          Free to use with your own OpenAI API key.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom:1rem">
+              {% for category, msg in messages %}
+                <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
+                  <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
+                  <div>{{ msg }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('auth.register') }}">
+          <label style="display:block;margin-bottom:0.85rem">
+            <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Full name</span>
+            <div class="input-icon">
+              <i data-lucide="user"></i>
+              <input class="input" name="name" required value="{{ name or '' }}" placeholder="Jane Doe" />
+            </div>
+          </label>
+          <label style="display:block;margin-bottom:0.85rem">
+            <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Email</span>
+            <div class="input-icon">
+              <i data-lucide="mail"></i>
+              <input class="input" type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" />
+            </div>
+          </label>
+          <label style="display:block;margin-bottom:1.25rem">
+            <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Password</span>
+            <div class="input-icon">
+              <i data-lucide="lock"></i>
+              <input class="input" type="password" name="password" minlength="8" required placeholder="at least 8 characters" />
+            </div>
+          </label>
+          <button class="btn" type="submit" style="width:100%">
+            <i data-lucide="user-plus"></i> Create account
+          </button>
+        </form>
+
+        <p class="muted" style="text-align:center;font-size:0.85rem;margin-top:1.25rem">
+          Already have one?
+          <a href="{{ url_for('auth.login') }}" style="color:var(--brand-600);font-weight:500;text-decoration:none">Sign in</a>
+        </p>
+      </div>
+    </section>
   </div>
 {% endblock %}

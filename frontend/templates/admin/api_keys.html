@@ -1,47 +1,81 @@
 {% extends "admin/layout.html" %}
-{% block title %}Admin · API keys{% endblock %}
+{% block title %}API keys · Admin{% endblock %}
+{% block crumb %}Settings{% endblock %}
+{% block page_title %}External API keys{% endblock %}
 {% block admin_content %}
-  <h1 class="mb-6 text-2xl font-semibold">External API keys</h1>
-  <div class="grid gap-6 md:grid-cols-2">
-    <form class="card p-4" method="post" action="{{ url_for('admin.api_keys_save') }}">
-      <h2 class="mb-3 text-lg font-medium">Add / update</h2>
-      <select class="input mb-2" name="provider">
-        <option value="openai">openai</option>
-        <option value="ollama">ollama</option>
-        <option value="smtp">smtp</option>
-      </select>
-      <input class="input mb-2" name="label" placeholder="label (optional)" />
-      <input class="input mb-2" name="value" placeholder="secret value" required />
-      <button class="btn" type="submit">Save</button>
+  <p class="muted" style="max-width:48rem;margin-bottom:1.25rem;font-size:0.9rem">
+    Manage credentials for third-party providers. Values are encrypted with Fernet
+    using <span class="kbd">APP_ENCRYPTION_KEY</span> before being stored.
+  </p>
+
+  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:1.25rem">
+    <form class="card" style="padding:1.25rem" method="post" action="{{ url_for('admin.api_keys_save') }}">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">
+        <i data-lucide="key-round" style="width:1.05rem;height:1.05rem;color:var(--brand-600);vertical-align:-2px"></i>
+        Add or update key
+      </h3>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Provider</span>
+        <select class="select" name="provider">
+          <option value="openai">OpenAI</option>
+          <option value="ollama">Ollama (local LLM)</option>
+          <option value="smtp">SMTP (notifications)</option>
+        </select>
+      </label>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Label <span class="faint">(optional)</span></span>
+        <input class="input" name="label" placeholder="Production key" />
+      </label>
+      <label style="display:block;margin-bottom:1rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Secret value</span>
+        <div class="input-icon">
+          <i data-lucide="lock"></i>
+          <input class="input" type="password" name="value" placeholder="sk-..." required />
+        </div>
+      </label>
+      <button class="btn"><i data-lucide="save"></i> Save key</button>
     </form>
 
-    <div class="card p-4">
-      <h2 class="mb-3 text-lg font-medium">Configured keys</h2>
-      <ul class="space-y-2 text-sm">
+    <div class="card" style="padding:1.25rem">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">
+        <i data-lucide="shield-check" style="width:1.05rem;height:1.05rem;color:var(--brand-600);vertical-align:-2px"></i>
+        Configured providers
+      </h3>
+      <ul style="display:flex;flex-direction:column;gap:0.6rem">
         {% for k in api_keys %}
-          <li class="rounded border border-slate-200 p-2">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="font-mono">{{ k.provider }}</span>
-                {% if k.label %}<span class="ml-2 text-xs text-slate-500">{{ k.label }}</span>{% endif %}
-                <div class="text-xs text-slate-500">value: {{ k.masked_value or '—' }}</div>
-                {% if k.last_test_status %}
-                  <div class="text-xs text-slate-400">last test: {{ k.last_test_status }}</div>
-                {% endif %}
+          <li style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.85rem;border:1px solid var(--border);border-radius:10px">
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:0.4rem">
+                <span style="font-weight:500;font-family:ui-monospace,monospace">{{ k.provider }}</span>
+                {% if k.label %}<span class="faint" style="font-size:0.75rem">· {{ k.label }}</span>{% endif %}
+                {% if k.is_active %}<span class="badge badge-success"><span class="dot"></span>Active</span>{% endif %}
               </div>
-              <div class="flex flex-col gap-1">
-                <form method="post" action="{{ url_for('admin.api_keys_test', provider=k.provider) }}">
-                  <button class="btn-secondary px-2 py-1 text-xs" type="submit">Test</button>
-                </form>
-                <form method="post" action="{{ url_for('admin.api_keys_delete', provider=k.provider) }}"
-                      onsubmit="return confirm('Delete this key?');">
-                  <button class="px-2 py-1 text-xs text-rose-600 hover:underline" type="submit">Delete</button>
-                </form>
-              </div>
+              <div class="faint" style="font-size:0.75rem;margin-top:0.25rem;font-family:ui-monospace,monospace">value: {{ k.masked_value or '—' }}</div>
+              {% if k.last_test_status %}
+                <div class="faint" style="font-size:0.72rem;margin-top:0.15rem">
+                  {% if k.last_test_status == 'ok' %}
+                    <span style="color:var(--success)">✓ last test OK</span>
+                  {% else %}
+                    <span style="color:var(--danger)">✗ {{ k.last_test_status }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+            <div style="display:flex;gap:0.35rem">
+              <form method="post" action="{{ url_for('admin.api_keys_test', provider=k.provider) }}">
+                <button class="btn-secondary" type="submit"><i data-lucide="zap"></i> Test</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.api_keys_delete', provider=k.provider) }}"
+                    onsubmit="return confirm('Delete this key?');">
+                <button class="btn-ghost" type="submit" style="color:var(--danger)" title="Delete"><i data-lucide="trash-2"></i></button>
+              </form>
             </div>
           </li>
         {% else %}
-          <li class="text-slate-500">No keys yet.</li>
+          <li class="muted" style="text-align:center;padding:2rem">
+            <i data-lucide="key" style="width:1.25rem;height:1.25rem"></i>
+            <div style="margin-top:0.5rem">No keys configured. The backend will fall back to <span class="kbd">OPENAI_API_KEY</span> from <span class="kbd">.env</span>.</div>
+          </li>
         {% endfor %}
       </ul>
     </div>

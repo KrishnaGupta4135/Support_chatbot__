@@ -1,9 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Error · Support Chatbot{% endblock %}
 {% block content %}
-  <div class="card mx-auto max-w-lg p-6 text-center">
-    <h1 class="text-2xl font-semibold text-rose-600">Backend error ({{ status }})</h1>
-    <p class="mt-4 whitespace-pre-wrap text-sm text-slate-700">{{ error }}</p>
-    <a href="{{ url_for('chat.index') }}" class="btn mt-6 inline-block">Back to chat</a>
+  <div class="card" style="max-width:32rem;margin:3rem auto;padding:2rem;text-align:center">
+    <div style="width:3rem;height:3rem;border-radius:50%;background:rgb(239 68 68 / 0.10);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem">
+      <i data-lucide="alert-circle" style="width:1.5rem;height:1.5rem;color:var(--danger)"></i>
+    </div>
+    <h1 style="font-size:1.5rem;font-weight:600;margin-bottom:0.5rem">Something went wrong</h1>
+    <p class="muted" style="font-size:0.85rem">HTTP {{ status }}</p>
+    <pre style="background:var(--surface-muted);border:1px solid var(--border);border-radius:10px;padding:0.85rem;margin-top:1rem;font-size:0.78rem;text-align:left;white-space:pre-wrap;word-break:break-word">{{ error }}</pre>
+    <div style="display:flex;gap:0.5rem;justify-content:center;margin-top:1.5rem">
+      <a href="{{ url_for('chat.index') }}" class="btn"><i data-lucide="arrow-left"></i> Back to chat</a>
+      <a href="javascript:history.back()" class="btn-secondary"><i data-lucide="rotate-ccw"></i> Try again</a>
+    </div>
   </div>
 {% endblock %}

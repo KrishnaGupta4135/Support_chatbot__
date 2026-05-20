@@ -1,25 +1,111 @@
 {% extends "base.html" %}
 {% block title %}Sign in · Support Chatbot{% endblock %}
-{% block content %}
-  <div class="mx-auto max-w-md">
-    <form class="card p-6" method="post" action="{{ url_for('auth.login') }}">
-      <h1 class="mb-6 text-2xl font-semibold">Sign in</h1>
-      <input type="hidden" name="next" value="{{ next or '' }}" />
-      <label class="mb-3 block">
-        <span class="mb-1 block text-sm text-slate-600">Email</span>
-        <input class="input" type="email" name="email" required value="{{ email or '' }}" />
-      </label>
-      <label class="mb-4 block">
-        <span class="mb-1 block text-sm text-slate-600">Password</span>
-        <input class="input" type="password" name="password" required />
-      </label>
-      <button class="btn w-full" type="submit">Sign in</button>
-      <p class="mt-4 text-center text-xs text-slate-500">
-        New here? <a class="text-brand-600 hover:underline" href="{{ url_for('auth.register') }}">Create an account</a>.
-      </p>
-      <p class="mt-2 text-center text-xs text-slate-400">
-        Default admin: <code>admin@example.com / admin123</code>
-      </p>
-    </form>
+{% block layout %}
+  <div class="auth-shell">
+    <aside class="auth-marketing">
+      <div style="position:relative;z-index:1">
+        <div style="display:flex;align-items:center;gap:0.6rem;font-size:1.1rem;font-weight:600">
+          <span class="avatar" style="background:rgb(255 255 255 / 0.18)"><i data-lucide="bot"></i></span>
+          SupportChat
+        </div>
+      </div>
+      <div style="position:relative;z-index:1">
+        <h1 style="font-size:2.25rem;font-weight:600;line-height:1.15;margin-bottom:1rem">
+          AI-powered support<br/>that scales with you.
+        </h1>
+        <p style="opacity:0.85;max-width:32rem;font-size:0.95rem">
+          Answer customer questions 24/7 with grounded, document-aware responses.
+          Escalate seamlessly to live agents when it matters.
+        </p>
+
+        <div class="auth-feature">
+          <div class="icon-wrap"><i data-lucide="message-square-text"></i></div>
+          <div>
+            <div style="font-weight:500">Real-time chat</div>
+            <div style="opacity:0.75;font-size:0.85rem">REST + WebSocket, multi-turn memory.</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="icon-wrap"><i data-lucide="file-search"></i></div>
+          <div>
+            <div style="font-weight:500">Document-grounded answers</div>
+            <div style="opacity:0.75;font-size:0.85rem">PDF · DOCX · TXT · CSV · XLSX with OpenAI embeddings.</div>
+          </div>
+        </div>
+        <div class="auth-feature">
+          <div class="icon-wrap"><i data-lucide="headset"></i></div>
+          <div>
+            <div style="font-weight:500">Live-agent handover</div>
+            <div style="opacity:0.75;font-size:0.85rem">Auto-escalation when AI confidence is low.</div>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;z-index:1;opacity:0.7;font-size:0.8rem">
+        © {{ 2026 }} SupportChat · Built with FastAPI, LangGraph, and ChromaDB.
+      </div>
+    </aside>
+
+    <section class="auth-form-side">
+      <div style="width:100%;max-width:24rem">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+          <button class="btn-ghost" type="button" onclick="toggleTheme()" title="Toggle theme">
+            <i data-lucide="sun-moon"></i>
+          </button>
+        </div>
+
+        <h2 style="font-size:1.5rem;font-weight:600">Welcome back</h2>
+        <p class="muted" style="font-size:0.9rem;margin-top:0.25rem;margin-bottom:1.5rem">
+          Sign in to continue to your dashboard.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom:1rem">
+              {% for category, msg in messages %}
+                <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
+                  <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
+                  <div>{{ msg }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="next" value="{{ next or '' }}" />
+          <label style="display:block;margin-bottom:0.85rem">
+            <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Email</span>
+            <div class="input-icon">
+              <i data-lucide="mail"></i>
+              <input class="input" type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" />
+            </div>
+          </label>
+          <label style="display:block;margin-bottom:1.25rem">
+            <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Password</span>
+            <div class="input-icon">
+              <i data-lucide="lock"></i>
+              <input class="input" type="password" name="password" required placeholder="••••••••" />
+            </div>
+          </label>
+          <button class="btn" type="submit" style="width:100%">
+            <i data-lucide="log-in"></i> Sign in
+          </button>
+        </form>
+
+        <p class="muted" style="text-align:center;font-size:0.85rem;margin-top:1.25rem">
+          New here?
+          <a href="{{ url_for('auth.register') }}" style="color:var(--brand-600);font-weight:500;text-decoration:none">Create an account</a>
+        </p>
+
+        <div class="card" style="margin-top:1.25rem;padding:0.85rem 1rem;font-size:0.78rem">
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <i data-lucide="key-round" style="width:1rem;height:1rem;color:var(--brand-600)"></i>
+            <span class="muted">Demo admin:</span>
+            <span class="kbd">admin@example.com</span>
+            <span class="kbd">admin123</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 {% endblock %}

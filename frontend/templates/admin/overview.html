@@ -1,26 +1,112 @@
 {% extends "admin/layout.html" %}
-{% block title %}Admin · Overview{% endblock %}
+{% block title %}Dashboard · Admin{% endblock %}
+{% block crumb %}Operations{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 {% block admin_content %}
-  <h1 class="mb-6 text-2xl font-semibold">Overview</h1>
   {% if not data %}
-    <p class="text-slate-500">Couldn't load metrics. Is the backend reachable?</p>
+    <div class="card" style="padding:2rem;text-align:center">
+      <i data-lucide="wifi-off" style="width:1.5rem;height:1.5rem;color:var(--text-muted)"></i>
+      <p class="muted" style="margin-top:0.5rem">Couldn't load metrics. Is the backend reachable?</p>
+    </div>
   {% else %}
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-      {% set stats = [
-        ('Conversations',    data.total_conversations),
-        ('Messages',         data.total_messages),
-        ('Avg response (ms)', data.avg_response_time_ms|round(0)|int),
-        ('Escalation rate',  '%.1f' % (data.escalation_rate * 100) ~ '%'),
-        ('Helpful 👍',       data.feedback_helpful),
-        ('Not helpful 👎',   data.feedback_not_helpful),
-        ('Active users (7d)',data.daily_active_users),
-      ] %}
-      {% for label, value in stats %}
-        <div class="card p-4">
-          <div class="text-xs uppercase tracking-wider text-slate-500">{{ label }}</div>
-          <div class="mt-1 text-2xl font-semibold">{{ value }}</div>
+    {% set top_stats = [
+      ('Conversations',   data.total_conversations,                                'message-circle'),
+      ('Messages',        data.total_messages,                                     'message-square'),
+      ('Avg response',   (data.avg_response_time_ms|round(0)|int)|string ~ ' ms',  'gauge'),
+      ('Escalation rate', '%.1f' % (data.escalation_rate * 100) ~ '%',             'alert-triangle'),
+    ] %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1rem">
+      {% for label, value, icon in top_stats %}
+        <div class="stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div class="stat-label">{{ label }}</div>
+              <div class="stat-value">{{ value }}</div>
+            </div>
+            <span class="stat-icon"><i data-lucide="{{ icon }}"></i></span>
+          </div>
         </div>
       {% endfor %}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.25rem">
+      <div class="card" style="padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+          <div>
+            <div class="stat-label">User feedback</div>
+            <div style="font-size:1.5rem;font-weight:600;margin-top:0.25rem">
+              {{ data.feedback_helpful + data.feedback_not_helpful }}
+              <span class="faint" style="font-size:0.85rem;font-weight:400">total ratings</span>
+            </div>
+          </div>
+          <span class="stat-icon"><i data-lucide="thumbs-up"></i></span>
+        </div>
+        {% set total = (data.feedback_helpful + data.feedback_not_helpful) or 1 %}
+        {% set helpful_pct = (data.feedback_helpful / total * 100)|round(0)|int %}
+        <div style="display:flex;height:0.5rem;background:var(--surface-hover);border-radius:9999px;overflow:hidden">
+          <div style="width:{{ helpful_pct }}%;background:var(--success)"></div>
+          <div style="width:{{ 100 - helpful_pct }}%;background:var(--danger)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:0.5rem;font-size:0.78rem">
+          <span style="color:var(--success)">👍 Helpful · {{ data.feedback_helpful }}</span>
+          <span style="color:var(--danger)">👎 Not helpful · {{ data.feedback_not_helpful }}</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+          <div>
+            <div class="stat-label">Active users · 7d</div>
+            <div style="font-size:1.5rem;font-weight:600;margin-top:0.25rem">{{ data.daily_active_users }}</div>
+          </div>
+          <span class="stat-icon"><i data-lucide="users"></i></span>
+        </div>
+        <p class="muted" style="font-size:0.8rem">
+          Unique signed-in users who exchanged at least one message in the past week.
+        </p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.25rem">
+      <div class="card" style="padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+          <h3 style="font-size:0.95rem;font-weight:600">Top intents</h3>
+          <i data-lucide="tags" style="color:var(--text-muted);width:1rem;height:1rem"></i>
+        </div>
+        {% set max_v = (data.top_intents | map(attribute='value') | list | max | default(1)) %}
+        <ul style="display:flex;flex-direction:column;gap:0.55rem;font-size:0.85rem">
+          {% for item in data.top_intents[:6] %}
+            <li>
+              <div style="display:flex;justify-content:space-between;margin-bottom:0.2rem">
+                <span style="font-family:ui-monospace,monospace">{{ item.label }}</span>
+                <span class="muted">{{ item.value|int }}</span>
+              </div>
+              <div style="height:0.35rem;background:var(--surface-hover);border-radius:9999px;overflow:hidden">
+                <div style="width:{{ (item.value / max_v * 100)|round(0) }}%;height:100%;background:linear-gradient(90deg,var(--brand-600),var(--accent-600))"></div>
+              </div>
+            </li>
+          {% else %}
+            <li class="muted">No data yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card" style="padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+          <h3 style="font-size:0.95rem;font-weight:600">Frequently unanswered</h3>
+          <i data-lucide="alert-circle" style="color:var(--text-muted);width:1rem;height:1rem"></i>
+        </div>
+        <ul style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.85rem">
+          {% for item in data.top_unanswered[:6] %}
+            <li style="display:flex;justify-content:space-between;gap:0.5rem;padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:8px">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ item.label }}</span>
+              <span class="badge badge-warning"><span class="dot"></span>{{ item.value|int }}</span>
+            </li>
+          {% else %}
+            <li class="muted">No escalations recently — nice work.</li>
+          {% endfor %}
+        </ul>
+      </div>
     </div>
   {% endif %}
 {% endblock %}

@@ -1,28 +1,92 @@
 {% extends "base.html" %}
-{% block content %}
-  <div class="grid gap-6 md:grid-cols-[200px_1fr]">
-    <aside class="card p-3 text-sm">
-      <nav class="flex flex-col gap-1">
-        {% set links = [
-          ('admin.overview',   'Overview'),
-          ('admin.documents',  'Documents'),
-          ('admin.intents',    'Intents'),
-          ('admin.api_keys',   'API keys'),
-          ('admin.users',      'Users'),
-          ('admin.agent_inbox','Agent inbox'),
-          ('admin.analytics',  'Analytics'),
+{% block layout %}
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div style="padding:1.25rem 1.25rem 0.5rem;display:flex;align-items:center;gap:0.6rem">
+        <span class="avatar"><i data-lucide="bot" style="width:1rem;height:1rem"></i></span>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem">SupportChat</div>
+          <div class="faint" style="font-size:0.7rem">Operations console</div>
+        </div>
+      </div>
+
+      <div style="padding:1rem 0">
+        <div class="faint" style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;padding:0.5rem 1.25rem">Overview</div>
+        {% set nav = [
+          ('admin.overview',    'Dashboard',   'layout-dashboard'),
+          ('admin.analytics',   'Analytics',   'bar-chart-3'),
         ] %}
-        {% for endpoint, label in links %}
-          <a href="{{ url_for(endpoint) }}"
-             class="rounded-md px-3 py-2 transition
-             {% if request.endpoint == endpoint %}bg-brand-600 text-white{% else %}text-slate-700 hover:bg-slate-100{% endif %}">
-            {{ label }}
+        {% for endpoint, label, icon in nav %}
+          <a href="{{ url_for(endpoint) }}" class="sidebar-link {% if request.endpoint == endpoint %}active{% endif %}">
+            <i data-lucide="{{ icon }}"></i> {{ label }}
           </a>
         {% endfor %}
-      </nav>
+
+        <div class="faint" style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;padding:1rem 1.25rem 0.5rem">Workspace</div>
+        {% set nav = [
+          ('admin.documents',   'Documents',   'file-text'),
+          ('admin.intents',     'Intents',     'tags'),
+          ('admin.agent_inbox', 'Agent inbox', 'inbox'),
+        ] %}
+        {% for endpoint, label, icon in nav %}
+          <a href="{{ url_for(endpoint) }}" class="sidebar-link {% if request.endpoint == endpoint %}active{% endif %}">
+            <i data-lucide="{{ icon }}"></i> {{ label }}
+          </a>
+        {% endfor %}
+
+        <div class="faint" style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;padding:1rem 1.25rem 0.5rem">Settings</div>
+        {% set nav = [
+          ('admin.users',       'Users',       'users'),
+          ('admin.api_keys',    'API keys',    'key-round'),
+        ] %}
+        {% for endpoint, label, icon in nav %}
+          <a href="{{ url_for(endpoint) }}" class="sidebar-link {% if request.endpoint == endpoint %}active{% endif %}">
+            <i data-lucide="{{ icon }}"></i> {{ label }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <div style="margin-top:auto;padding:0.75rem 1rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:0.6rem">
+        <span class="avatar">{{ (current_user.name or current_user.email or '?')[:1]|upper if current_user else '?' }}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:0.85rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ current_user.email if current_user else 'guest' }}</div>
+          <div class="faint" style="font-size:0.7rem">{{ current_user.role if current_user else '-' }}</div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="icon-btn" title="Sign out">
+          <i data-lucide="log-out"></i>
+        </a>
+      </div>
     </aside>
-    <main>
-      {% block admin_content %}{% endblock %}
-    </main>
+
+    <div style="min-width:0">
+      <header class="topbar">
+        <div>
+          <div class="faint" style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">{% block crumb %}Admin{% endblock %}</div>
+          <div style="font-size:1.15rem;font-weight:600;margin-top:0.1rem">{% block page_title %}{% endblock %}</div>
+        </div>
+        <div style="display:flex;gap:0.4rem;align-items:center">
+          <a href="{{ url_for('chat.index') }}" class="btn-secondary"><i data-lucide="message-square"></i> Open chat</a>
+          <button class="icon-btn" type="button" onclick="toggleTheme()" title="Toggle theme">
+            <i data-lucide="sun-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <main style="padding:1.5rem 1.75rem;max-width:1280px">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom:1rem">
+              {% for category, msg in messages %}
+                <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
+                  <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
+                  <div>{{ msg }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block admin_content %}{% endblock %}
+      </main>
+    </div>
   </div>
 {% endblock %}

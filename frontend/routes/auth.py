@@ -56,7 +56,10 @@ def register():
             )
             api_client.login(email, password)
         except api_client.BackendError as exc:
-            flash(str(exc), "error")
+            flash(str(exc) or "Sign-up failed.", "error")
+            return render_template("register.html", name=name, email=email)
+        except Exception as exc:  # noqa: BLE001
+            flash(f"Unexpected error: {exc}", "error")
             return render_template("register.html", name=name, email=email)
         flash("Welcome!", "info")
         return redirect(url_for("chat.index"))

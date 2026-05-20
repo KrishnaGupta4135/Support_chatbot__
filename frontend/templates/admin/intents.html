@@ -1,36 +1,70 @@
 {% extends "admin/layout.html" %}
-{% block title %}Admin · Intents{% endblock %}
+{% block title %}Intents · Admin{% endblock %}
+{% block crumb %}Workspace{% endblock %}
+{% block page_title %}Intents{% endblock %}
 {% block admin_content %}
-  <h1 class="mb-6 text-2xl font-semibold">Intents</h1>
-  <div class="grid gap-6 md:grid-cols-2">
-    <form class="card p-4" method="post" action="{{ url_for('admin.intents_create') }}">
-      <h2 class="mb-3 text-lg font-medium">New intent</h2>
-      <input class="input mb-2" name="name" placeholder="name (e.g. order_status)" required />
-      <input class="input mb-2" name="description" placeholder="description (optional)" />
-      <textarea class="input mb-2 h-24" name="training_examples"
-                placeholder="training examples — one per line"></textarea>
-      <textarea class="input mb-2 h-20" name="response_template"
-                placeholder="response template (optional, injected into the LLM prompt)"></textarea>
-      <button class="btn" type="submit">Create</button>
+  <p class="muted" style="max-width:48rem;margin-bottom:1.25rem;font-size:0.9rem">
+    Intents define how the chatbot classifies user queries. The LLM picks the best match from this catalog
+    (falling back to Rasa when configured). A <em>response template</em> is injected into the assistant's
+    prompt when the matching intent is detected.
+  </p>
+
+  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:1.25rem">
+    <form class="card" style="padding:1.25rem" method="post" action="{{ url_for('admin.intents_create') }}">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">
+        <i data-lucide="plus-circle" style="width:1.05rem;height:1.05rem;color:var(--brand-600);vertical-align:-2px"></i>
+        New intent
+      </h3>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Name</span>
+        <input class="input" name="name" placeholder="order_status" required />
+      </label>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Description</span>
+        <input class="input" name="description" placeholder="Customer asking about a delivery" />
+      </label>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Training examples</span>
+        <textarea class="textarea" rows="4" name="training_examples"
+                  placeholder="Where's my order?&#10;Has my package shipped?&#10;Tracking number for #1234"></textarea>
+        <span class="faint" style="font-size:0.7rem">one per line</span>
+      </label>
+      <label style="display:block;margin-bottom:1rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Response template</span>
+        <textarea class="textarea" rows="3" name="response_template"
+                  placeholder="Optional. Injected into the LLM prompt when this intent is detected."></textarea>
+      </label>
+      <button class="btn"><i data-lucide="check"></i> Create intent</button>
     </form>
 
-    <div class="card p-4">
-      <h2 class="mb-3 text-lg font-medium">Existing intents ({{ intents|length }})</h2>
-      <ul class="space-y-2 text-sm">
+    <div class="card" style="padding:1.25rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h3 style="font-size:1rem;font-weight:600">
+          <i data-lucide="list" style="width:1.05rem;height:1.05rem;color:var(--brand-600);vertical-align:-2px"></i>
+          Catalog
+        </h3>
+        <span class="badge badge-brand">{{ intents|length }} total</span>
+      </div>
+      <ul style="display:flex;flex-direction:column;gap:0.6rem">
         {% for i in intents %}
-          <li class="rounded border border-slate-200 p-2">
-            <div class="flex items-center justify-between">
-              <span class="font-mono">{{ i.name }}</span>
-              <form method="post" action="{{ url_for('admin.intents_delete', intent_id=i.id) }}"
-                    onsubmit="return confirm('Delete intent?');">
-                <button class="text-xs text-rose-600 hover:underline" type="submit">delete</button>
-              </form>
+          <li style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;padding:0.75rem;border:1px solid var(--border);border-radius:10px">
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;align-items:center;gap:0.4rem;font-weight:500">
+                <span style="font-family:ui-monospace,monospace">{{ i.name }}</span>
+                <span class="badge badge-neutral" style="font-size:0.65rem">{{ i.training_examples|length }} examples</span>
+              </div>
+              {% if i.description %}<div class="faint" style="font-size:0.78rem;margin-top:0.25rem">{{ i.description }}</div>{% endif %}
             </div>
-            {% if i.description %}<div class="mt-1 text-xs text-slate-500">{{ i.description }}</div>{% endif %}
-            <div class="mt-1 text-xs text-slate-400">{{ i.training_examples|length }} examples</div>
+            <form method="post" action="{{ url_for('admin.intents_delete', intent_id=i.id) }}"
+                  onsubmit="return confirm('Delete intent {{ i.name }}?');">
+              <button class="btn-ghost" type="submit" style="color:var(--danger)" title="Delete"><i data-lucide="trash-2"></i></button>
+            </form>
           </li>
         {% else %}
-          <li class="text-slate-500">No intents yet.</li>
+          <li class="muted" style="text-align:center;padding:2rem">
+            <i data-lucide="tag" style="width:1.25rem;height:1.25rem"></i>
+            <div style="margin-top:0.5rem">No intents yet. Create one to start training the classifier.</div>
+          </li>
         {% endfor %}
       </ul>
     </div>

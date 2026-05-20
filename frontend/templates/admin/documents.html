@@ -1,53 +1,75 @@
 {% extends "admin/layout.html" %}
-{% block title %}Admin · Documents{% endblock %}
+{% block title %}Documents · Admin{% endblock %}
+{% block crumb %}Workspace{% endblock %}
+{% block page_title %}Documents{% endblock %}
 {% block admin_content %}
-  <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-2xl font-semibold">Documents</h1>
-    <form method="post" action="{{ url_for('admin.documents_upload') }}" enctype="multipart/form-data" class="flex items-center gap-2">
-      <input type="file" name="file" required accept=".pdf,.docx,.txt,.md,.csv,.xlsx" class="text-sm" />
-      <button class="btn" type="submit">Upload</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
+    <p class="muted" style="max-width:48rem;font-size:0.9rem">
+      Uploaded files are chunked and embedded with OpenAI <span class="kbd">text-embedding-3-small</span>,
+      then stored in ChromaDB so the assistant can ground answers in them.
+    </p>
+    <form method="post" action="{{ url_for('admin.documents_upload') }}" enctype="multipart/form-data" style="display:flex;align-items:center;gap:0.5rem">
+      <label class="btn" style="cursor:pointer">
+        <i data-lucide="upload"></i> Upload document
+        <input type="file" name="file" required accept=".pdf,.docx,.txt,.md,.csv,.xlsx" style="display:none" onchange="this.form.submit()" />
+      </label>
     </form>
   </div>
 
-  <div class="card overflow-hidden">
-    <table class="w-full text-left text-sm">
-      <thead class="bg-slate-100 text-xs uppercase text-slate-500">
+  <div class="card" style="overflow:hidden">
+    <table class="table">
+      <thead>
         <tr>
-          <th class="px-4 py-2">File</th>
-          <th class="px-4 py-2">Status</th>
-          <th class="px-4 py-2">Chunks</th>
-          <th class="px-4 py-2">Size</th>
-          <th class="px-4 py-2"></th>
+          <th>File</th>
+          <th>Status</th>
+          <th>Chunks</th>
+          <th>Size</th>
+          <th style="text-align:right">Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for d in documents %}
-          <tr class="border-t border-slate-200">
-            <td class="px-4 py-2">{{ d.filename }}</td>
-            <td class="px-4 py-2">
-              <span class="rounded px-2 py-0.5 text-xs
-                {% if d.upload_status == 'indexed' %}bg-emerald-100 text-emerald-700
-                {% elif d.upload_status == 'processing' %}bg-amber-100 text-amber-700
-                {% elif d.upload_status == 'failed' %}bg-rose-100 text-rose-700
-                {% else %}bg-slate-100 text-slate-700{% endif %}">
-                {{ d.upload_status }}
-              </span>
-              {% if d.error %}<div class="text-xs text-rose-500">{{ d.error }}</div>{% endif %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem">
+                <span class="stat-icon" style="width:2rem;height:2rem"><i data-lucide="file-text" style="width:1rem;height:1rem"></i></span>
+                <div>
+                  <div style="font-weight:500">{{ d.filename }}</div>
+                  <div class="faint" style="font-size:0.72rem">{{ d.mime_type or 'unknown' }}</div>
+                </div>
+              </div>
             </td>
-            <td class="px-4 py-2">{{ d.chunk_count }}</td>
-            <td class="px-4 py-2">{{ '%.1f' % (d.size_bytes / 1024) }} KB</td>
-            <td class="px-4 py-2 text-right">
-              <form method="post" action="{{ url_for('admin.documents_reindex', doc_id=d.id) }}" class="inline">
-                <button class="text-brand-600 hover:underline" type="submit">reindex</button>
+            <td>
+              {% if d.upload_status == 'indexed' %}
+                <span class="badge badge-success"><span class="dot"></span>Indexed</span>
+              {% elif d.upload_status == 'processing' %}
+                <span class="badge badge-warning"><span class="dot"></span>Processing</span>
+              {% elif d.upload_status == 'failed' %}
+                <span class="badge badge-danger"><span class="dot"></span>Failed</span>
+              {% else %}
+                <span class="badge badge-neutral"><span class="dot"></span>{{ d.upload_status }}</span>
+              {% endif %}
+              {% if d.error %}<div class="faint" style="font-size:0.7rem;color:var(--danger);margin-top:0.25rem">{{ d.error }}</div>{% endif %}
+            </td>
+            <td>{{ d.chunk_count }}</td>
+            <td>{{ '%.1f' % (d.size_bytes / 1024) }} KB</td>
+            <td style="text-align:right">
+              <form method="post" action="{{ url_for('admin.documents_reindex', doc_id=d.id) }}" style="display:inline">
+                <button class="btn-ghost" type="submit" title="Reindex"><i data-lucide="refresh-cw"></i></button>
               </form>
-              <form method="post" action="{{ url_for('admin.documents_delete', doc_id=d.id) }}" class="inline"
-                    onsubmit="return confirm('Delete this document?');">
-                <button class="ml-2 text-rose-600 hover:underline" type="submit">delete</button>
+              <form method="post" action="{{ url_for('admin.documents_delete', doc_id=d.id) }}" style="display:inline"
+                    onsubmit="return confirm('Delete this document and its embeddings?');">
+                <button class="btn-ghost" type="submit" title="Delete" style="color:var(--danger)"><i data-lucide="trash-2"></i></button>
               </form>
             </td>
           </tr>
         {% else %}
-          <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">No documents uploaded yet.</td></tr>
+          <tr>
+            <td colspan="5" style="padding:3rem;text-align:center" class="muted">
+              <i data-lucide="folder-open" style="width:1.5rem;height:1.5rem"></i>
+              <div style="margin-top:0.5rem">No documents yet. Upload one to ground future answers.</div>
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>

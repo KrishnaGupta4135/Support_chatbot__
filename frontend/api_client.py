@@ -47,51 +47,58 @@ def _handle(resp: requests.Response) -> Any:
     detail = ""
     try:
         body = resp.json()
-        detail = body.get("detail") or body.get("message") or str(body)
+        if isinstance(body, dict):
+            detail = body.get("detail") or body.get("message") or str(body)
+        else:
+            detail = str(body)
     except ValueError:
         detail = resp.text or resp.reason
     raise BackendError(str(detail)[:500], status_code=resp.status_code, payload=detail)
 
 
+def _safe_request(method: str, path: str, **kwargs) -> requests.Response:
+    """Wrap ``requests.request`` so connection/timeout errors become BackendError."""
+    url = _base_url() + path
+    kwargs.setdefault("timeout", DEFAULT_TIMEOUT)
+    try:
+        return requests.request(method, url, **kwargs)
+    except requests.exceptions.ConnectionError as exc:
+        raise BackendError(
+            "Cannot reach the backend at " + url + ". Is uvicorn running on port 8000?",
+            status_code=502,
+            payload=str(exc),
+        ) from exc
+    except requests.exceptions.Timeout as exc:
+        raise BackendError("Backend timed out.", status_code=504, payload=str(exc)) from exc
+    except requests.exceptions.RequestException as exc:
+        raise BackendError(f"Request failed: {exc}", status_code=502, payload=str(exc)) from exc
+
+
 def get(path: str, *, params: Optional[Mapping[str, Any]] = None) -> Any:
-    resp = requests.get(
-        _base_url() + path, headers=_headers(), params=params, timeout=DEFAULT_TIMEOUT
-    )
-    return _handle(resp)
+    return _handle(_safe_request("GET", path, headers=_headers(), params=params))
 
 
 def post(path: str, *, json: Optional[Mapping[str, Any]] = None) -> Any:
-    resp = requests.post(
-        _base_url() + path, headers=_headers(), json=json, timeout=DEFAULT_TIMEOUT
-    )
-    return _handle(resp)
+    return _handle(_safe_request("POST", path, headers=_headers(), json=json))
 
 
 def put(path: str, *, json: Optional[Mapping[str, Any]] = None) -> Any:
-    resp = requests.put(
-        _base_url() + path, headers=_headers(), json=json, timeout=DEFAULT_TIMEOUT
-    )
-    return _handle(resp)
+    return _handle(_safe_request("PUT", path, headers=_headers(), json=json))
 
 
 def patch(path: str, *, json: Optional[Mapping[str, Any]] = None) -> Any:
-    resp = requests.patch(
-        _base_url() + path, headers=_headers(), json=json, timeout=DEFAULT_TIMEOUT
-    )
-    return _handle(resp)
+    return _handle(_safe_request("PATCH", path, headers=_headers(), json=json))
 
 
 def delete(path: str) -> Any:
-    resp = requests.delete(_base_url() + path, headers=_headers(), timeout=DEFAULT_TIMEOUT)
-    return _handle(resp)
+    return _handle(_safe_request("DELETE", path, headers=_headers()))
 
 
 def upload_file(path: str, *, filename: str, content_type: str, data: bytes) -> Any:
     files = {"file": (filename, data, content_type or "application/octet-stream")}
     headers = _headers()
     headers.pop("Accept", None)
-    resp = requests.post(_base_url() + path, headers=headers, files=files, timeout=120)
-    return _handle(resp)
+    return _handle(_safe_request("POST", path, headers=headers, files=files, timeout=120))
 
 
 def login(email: str, password: str) -> Tuple[dict, dict]:
