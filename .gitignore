@@ -18,9 +18,11 @@ dist/
 .next/
 .cache/
 
-# Data / runtime
+# Data / runtime (but keep rasa/data/ — training data, must be versioned)
 data/
 backend/data/
+!rasa/data/
+!rasa/data/*
 *.sqlite
 *.sqlite3
 *.db

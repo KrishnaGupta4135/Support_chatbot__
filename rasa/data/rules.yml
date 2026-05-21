@@ -1,0 +1,32 @@
+version: "3.1"
+
+rules:
+  - rule: greet
+    steps:
+      - intent: greet
+      - action: utter_greet
+
+  - rule: goodbye
+    steps:
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - rule: thanks
+    steps:
+      - intent: thank_you
+      - action: utter_thank_you
+
+  - rule: bot challenge
+    steps:
+      - intent: bot_challenge
+      - action: utter_iamabot
+
+  - rule: escalate to human
+    steps:
+      - intent: contact_human
+      - action: utter_contact_human
+
+  - rule: fallback
+    steps:
+      - intent: nlu_fallback
+      - action: utter_default

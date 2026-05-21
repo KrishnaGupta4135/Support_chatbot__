@@ -1,0 +1,201 @@
+version: "3.1"
+
+nlu:
+  - intent: greet
+    examples: |
+      - hi
+      - hello
+      - hey
+      - hi there
+      - good morning
+      - good evening
+      - hey nova
+      - howdy
+      - hi, are you there?
+      - yo
+
+  - intent: goodbye
+    examples: |
+      - bye
+      - goodbye
+      - see you later
+      - take care
+      - have a good day
+      - bye nova
+      - cya
+      - talk to you later
+
+  - intent: thank_you
+    examples: |
+      - thanks
+      - thank you
+      - thanks a lot
+      - many thanks
+      - thanks for your help
+      - cheers
+      - appreciate it
+
+  - intent: affirm
+    examples: |
+      - yes
+      - yeah
+      - yep
+      - sure
+      - of course
+      - that's right
+      - correct
+      - sounds good
+
+  - intent: deny
+    examples: |
+      - no
+      - nope
+      - nah
+      - not really
+      - i don't think so
+      - that's wrong
+      - never mind
+
+  - intent: bot_challenge
+    examples: |
+      - are you a bot?
+      - are you human?
+      - am i talking to a bot?
+      - is this a real person?
+      - who are you?
+      - what are you?
+
+  - intent: help
+    examples: |
+      - help
+      - i need help
+      - can you help me?
+      - what can you do?
+      - what do you do?
+      - how does this work?
+      - show me what you can do
+
+  - intent: order_status
+    examples: |
+      - where is my order?
+      - track my order
+      - what's the status of my order?
+      - has my order shipped?
+      - i need to track order [A12345](order_id)
+      - status of order [B-9981](order_id)
+      - order [12345](order_id) — where is it?
+      - my package hasn't arrived yet
+      - any update on my shipment?
+
+  - intent: order_cancel
+    examples: |
+      - cancel my order
+      - i want to cancel the order
+      - please cancel order [A12345](order_id)
+      - i changed my mind, cancel it
+      - stop the shipment
+      - how do i cancel an order?
+
+  - intent: refund_request
+    examples: |
+      - i want a refund
+      - can i get my money back?
+      - how do refunds work?
+      - refund for [B-9981](order_id)
+      - i'd like to return this and get a refund
+      - the product is broken, refund please
+      - i was charged twice, please refund
+
+  - intent: shipping_info
+    examples: |
+      - how long does shipping take?
+      - what are your shipping options?
+      - do you ship internationally?
+      - shipping cost
+      - delivery time
+      - when will my order arrive?
+      - do you offer express shipping?
+
+  - intent: payment_methods
+    examples: |
+      - what payment methods do you accept?
+      - can i pay with paypal?
+      - do you accept credit cards?
+      - which cards are supported?
+      - is apple pay supported?
+      - how do i pay?
+
+  - intent: password_reset
+    examples: |
+      - i forgot my password
+      - how do i reset my password?
+      - reset password
+      - i can't log in
+      - lost access to my account
+      - i don't remember my password
+      - send me a password reset link to [me@example.com](email)
+
+  - intent: account_delete
+    examples: |
+      - delete my account
+      - close my account
+      - i want to delete my profile
+      - how do i remove my account?
+      - cancel my membership
+
+  - intent: business_hours
+    examples: |
+      - what are your hours?
+      - when are you open?
+      - business hours
+      - are you open on weekends?
+      - working hours
+      - what time do you close?
+
+  - intent: contact_human
+    examples: |
+      - talk to a human
+      - i want to speak with an agent
+      - connect me to a person
+      - i need a real human
+      - can i talk to support?
+      - human please
+      - live agent
+      - this isn't helping, escalate
+
+  - intent: product_info
+    examples: |
+      - tell me about your product
+      - what does [Nova Pro](product) do?
+      - features of [Nova](product)
+      - product specs
+      - is [Nova Pro](product) available?
+      - more info on [Nova](product) please
+
+  - intent: pricing
+    examples: |
+      - how much does it cost?
+      - what's the price?
+      - pricing plans
+      - is there a free tier?
+      - do you have a subscription?
+      - how much is [Nova Pro](product)?
+
+  - intent: bug_report
+    examples: |
+      - i found a bug
+      - something is broken
+      - the page isn't loading
+      - i'm getting an error
+      - the app crashed
+      - report a bug
+      - there's a glitch
+
+  - intent: feedback
+    examples: |
+      - i have feedback
+      - feature request
+      - i love this app
+      - this is great
+      - could you add this feature?
+      - i have a suggestion

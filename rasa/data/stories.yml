@@ -1,0 +1,25 @@
+version: "3.1"
+
+stories:
+  - story: happy path
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: help
+      - action: utter_default
+      - intent: goodbye
+      - action: utter_goodbye
+
+  - story: ordered something then needs status
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: order_status
+      - action: utter_default
+
+  - story: needs human
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: contact_human
+      - action: utter_contact_human
