@@ -47,12 +47,15 @@ services:
       REDIS_URL: redis://redis:6379/0
       CHROMA_HOST: chromadb
       CHROMA_PORT: "8000"
+      RASA_SERVER_URL: http://rasa:5005
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
       chromadb:
+        condition: service_started
+      rasa:
         condition: service_started
     ports:
       - "8000:8000"
@@ -77,16 +80,22 @@ services:
       - ./frontend:/app
     command: python -m flask --app app run --host 0.0.0.0 --port 5173 --debug
 
-  # OPTIONAL: uncomment to run Rasa Open Source as the intent engine.
-  # The backend talks to it via RASA_SERVER_URL. If absent, the agent falls
-  # back to LLM-based intent classification.
-  # rasa:
-  #   image: rasa/rasa:3.6.20-full
-  #   ports:
-  #     - "5005:5005"
-  #   command: ["run", "--enable-api", "--cors", "*", "-p", "5005"]
-  #   volumes:
-  #     - ./backend/rasa:/app
+  # Rasa Open Source — intent classifier consumed by backend/services/rasa_client.py.
+  # Builds from rasa/Dockerfile, which trains the model at build time so the
+  # container is ready to serve on first start. The backend reaches it at
+  # http://rasa:5005 (RASA_SERVER_URL). If this service is down or unreachable,
+  # the chatbot transparently falls back to LLM-based intent classification.
+  rasa:
+    build:
+      context: ./rasa
+    ports:
+      - "5005:5005"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5005/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
 
   nginx:
     image: nginx:1.27-alpine

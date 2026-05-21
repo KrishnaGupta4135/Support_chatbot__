@@ -8,7 +8,9 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 
-from app.deps import get_db, get_optional_user
+import uuid
+
+from app.deps import get_current_user, get_db, get_optional_user
 from app.logger import get_logger
 from graphflow.graph import run_chat
 from models.conversation import Conversation
@@ -20,11 +22,12 @@ from schemas.chat import (
     ChatMessageOut,
     ChatResponse,
     ConversationOut,
+    ConversationSummary,
     FeedbackIn,
     RetrievedChunk,
 )
 from security.jwt import decode_token
-from services.conversations import list_messages
+from services.conversations import list_messages, list_user_conversations
 
 logger = get_logger("routes.chat")
 router = APIRouter()
@@ -97,6 +100,56 @@ def get_history(session_id: str, db: Session = Depends(get_db)) -> list[ChatMess
         return []
     msgs = list_messages(db, conv.id)
     return [ChatMessageOut.model_validate(m) for m in msgs]
+
+
+@router.get("/conversations", response_model=list[ConversationSummary])
+def list_conversations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[ConversationSummary]:
+    """List all conversations belonging to the signed-in user (newest first)."""
+    rows = list_user_conversations(db, user_id=current_user.id)
+    return [ConversationSummary.model_validate(r) for r in rows]
+
+
+@router.post("/conversations", response_model=ConversationOut, status_code=201)
+def create_conversation(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ConversationOut:
+    """Allocate a fresh, empty conversation owned by the current user.
+
+    This is what the *New chat* button should call. Returns the new session_id
+    so the frontend can pin it to the user's session cookie.
+    """
+    sid = uuid.uuid4().hex
+    conv = Conversation(session_id=sid, user_id=current_user.id)
+    db.add(conv)
+    db.commit()
+    db.refresh(conv)
+    return ConversationOut.model_validate(conv)
+
+
+@router.delete("/conversations/{session_id}", status_code=204)
+def delete_conversation(
+    session_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    """Soft-close a conversation. The owner (or an admin) can delete."""
+    conv = (
+        db.query(Conversation)
+        .filter(Conversation.session_id == session_id)
+        .first()
+    )
+    if conv is None:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    if conv.user_id is not None and conv.user_id != current_user.id and current_user.role.value != "admin":
+        raise HTTPException(status_code=403, detail="Not allowed.")
+    db.query(Message).filter(Message.conversation_id == conv.id).delete()
+    db.delete(conv)
+    db.commit()
+    return None
 
 
 @router.post("/feedback/{message_id}")

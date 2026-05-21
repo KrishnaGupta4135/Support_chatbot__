@@ -1,21 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Sign in · Support Chatbot{% endblock %}
+{% import "_brand.html" as brand %}
+{% block title %}Sign in · Nova Desk{% endblock %}
 {% block layout %}
   <div class="auth-shell">
     <aside class="auth-marketing">
       <div style="position:relative;z-index:1">
-        <div style="display:flex;align-items:center;gap:0.6rem;font-size:1.1rem;font-weight:600">
-          <span class="avatar" style="background:rgb(255 255 255 / 0.18)"><i data-lucide="bot"></i></span>
-          SupportChat
+        <div style="display:flex;align-items:center;gap:0.6rem;font-size:1.1rem;font-weight:700">
+          {{ brand.logo() }}
+          <span>Nova<span style="opacity:0.85">Desk</span></span>
         </div>
       </div>
       <div style="position:relative;z-index:1">
         <h1 style="font-size:2.25rem;font-weight:600;line-height:1.15;margin-bottom:1rem">
-          AI-powered support<br/>that scales with you.
+          Your AI helpdesk,<br/>on call 24/7.
         </h1>
         <p style="opacity:0.85;max-width:32rem;font-size:0.95rem">
-          Answer customer questions 24/7 with grounded, document-aware responses.
-          Escalate seamlessly to live agents when it matters.
+          Nova answers customer questions instantly with document-grounded responses,
+          and escalates to a live agent the moment confidence dips.
         </p>
 
         <div class="auth-feature">
@@ -41,7 +42,7 @@
         </div>
       </div>
       <div style="position:relative;z-index:1;opacity:0.7;font-size:0.8rem">
-        © {{ 2026 }} SupportChat · Built with FastAPI, LangGraph, and ChromaDB.
+        © {{ 2026 }} Nova Desk · Powered by FastAPI, LangGraph, Rasa, and ChromaDB.
       </div>
     </aside>
 

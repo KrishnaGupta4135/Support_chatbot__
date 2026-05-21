@@ -1,0 +1,27 @@
+{# Reusable Nova Desk brand pieces. Import once in a template:
+       {% import "_brand.html" as brand %}
+   Then use:
+       {{ brand.logo() }}             → just the glyph
+       {{ brand.logo(size='lg') }}    → larger glyph
+       {{ brand.wordmark() }}         → glyph + "Nova Desk"
+   The product name lives in one place so renaming later is a one-liner.
+#}
+
+{% macro logo(size='') -%}
+  <span class="brand-logo {{ size }}" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 4 L24 12 L24 22 L16 28 L8 22 L8 12 Z"
+            stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" opacity="0.9"/>
+      <circle cx="16" cy="16" r="3" fill="currentColor"/>
+      <path d="M16 8 L20 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16 24 L12 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </span>
+{%- endmacro %}
+
+{% macro wordmark(size='') -%}
+  {{ logo(size) }}
+  <span>Nova<span class="brand-text">Desk</span></span>
+{%- endmacro %}
+
+{% macro tagline() -%}Your AI helpdesk, on call 24/7.{%- endmacro %}

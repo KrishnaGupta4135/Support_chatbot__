@@ -1,0 +1,60 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - thank_you
+  - affirm
+  - deny
+  - bot_challenge
+  - help
+  - order_status
+  - order_cancel
+  - refund_request
+  - shipping_info
+  - payment_methods
+  - password_reset
+  - account_delete
+  - business_hours
+  - contact_human
+  - product_info
+  - pricing
+  - bug_report
+  - feedback
+
+entities:
+  - order_id
+  - email
+  - product
+
+slots:
+  order_id:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: order_id
+  email:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: email
+
+responses:
+  utter_greet:
+    - text: "Hi! I'm Nova. How can I help you today?"
+  utter_goodbye:
+    - text: "Take care! Reach out any time."
+  utter_thank_you:
+    - text: "You're welcome — glad I could help."
+  utter_iamabot:
+    - text: "I'm Nova, the AI assistant for this helpdesk."
+  utter_default:
+    - text: "Sorry, I didn't quite catch that. Could you rephrase?"
+  utter_contact_human:
+    - text: "Let me hand you over to a human agent. One moment…"
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

@@ -1,6 +1,8 @@
-# AI-Powered Customer Support Chatbot Platform
+# Nova Desk — AI-Powered Customer Support Platform
 
-A scalable, multi-channel AI customer support platform. The MVP ships a web
+> **Your AI helpdesk, on call 24/7.**
+
+A scalable, multi-channel AI customer-support platform. The MVP ships a web
 chat experience plus a full admin panel; the same backend can later be plugged
 into mobile / messaging channels without changing the workflow engine.
 
@@ -38,7 +40,6 @@ support_chatbot/
 │   ├── models/             # ORM models
 │   ├── schemas/            # Pydantic v2 schemas
 │   ├── security/           # JWT, password hashing, Fernet encryption, RBAC
-│   ├── rasa/               # OPTIONAL Rasa project (instructions only)
 │   ├── tests/              # smoke tests
 │   ├── Dockerfile
 │   └── requirements.txt
@@ -46,8 +47,9 @@ support_chatbot/
 │   ├── app.py              # Flask entry point
 │   ├── api_client.py       # server-side requests client (JWT in Flask session)
 │   ├── routes/             # auth · chat · admin blueprints
-│   ├── templates/          # base · login · chat · admin/*.html
-│   └── static/             # style.css, chat.js
+│   ├── templates/          # base · login · chat · admin/*.html (Nova Desk branded)
+│   └── static/             # style.css, app.js, chat.js
+├── rasa/                   # Rasa NLU project (config, domain, nlu, stories, Dockerfile)
 ├── docker/                 # nginx.conf, postgres init
 ├── docs/                   # architecture · api · deployment
 ├── docker-compose.yml
@@ -82,6 +84,7 @@ docker compose up --build
 | nginx (proxy) | 80      | http://localhost                   |
 | Frontend      | 5173    | http://localhost:5173              |
 | Backend API   | 8000    | http://localhost:8000/docs         |
+| Rasa NLU      | 5005    | http://localhost:5005              |
 | PostgreSQL    | 5432    | —                                  |
 | Redis         | 6379    | —                                  |
 | ChromaDB      | 8001    | http://localhost:8001              |
@@ -120,16 +123,17 @@ Redis on your machine.
 ## Feature checklist
 
 - ✅ Real-time chat (REST + WebSocket) with persistent transcripts
+- ✅ Conversation sidebar — list, search, switch, delete, rename, **New chat** allocates a fresh `session_id`
 - ✅ Document upload & ingestion: PDF, DOCX, TXT, MD, CSV, XLSX (+ optional OCR)
 - ✅ RAG with OpenAI embeddings + ChromaDB
 - ✅ Multi-turn conversation memory
-- ✅ Intent classification (Rasa → LLM fallback) with admin-defined intents
+- ✅ Intent classification — **Rasa Open Source project shipped** in `rasa/` (20 intents, 150+ examples) with LLM fallback
 - ✅ Live-agent handover queue (Redis-backed) + agent reply endpoints
 - ✅ Admin panel: documents, intents, users, API keys, analytics
 - ✅ JWT auth + RBAC (`admin` / `agent` / `user`)
 - ✅ Encrypted external API keys (Fernet)
 - ✅ Smoke tests for the core endpoints
-- 🟡 Rasa wiring (thin HTTP client; bring your own trained model — see `backend/rasa/README.md`)
+- ✅ Production-grade UI — Inter font, Lucide icons, dark-mode toggle, brand gradient, Nova logo, keyboard shortcuts (`Ctrl+Shift+O` = new chat, `Enter` = send, `Shift+Enter` = newline)
 - 🟡 Mobile (React Native) — not in this scaffold; the backend is channel-agnostic
 - 🟡 Streaming token-by-token responses — current bot reply is one chunk
 

@@ -1,0 +1,7 @@
+.venv-rasa
+.venv
+__pycache__
+models
+.rasa
+*.tar.gz
+*.log

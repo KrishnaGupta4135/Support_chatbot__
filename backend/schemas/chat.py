@@ -48,6 +48,22 @@ class ConversationOut(BaseModel):
     updated_at: datetime
 
 
+class ConversationSummary(BaseModel):
+    """Lightweight listing entry shown in the sidebar."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    session_id: str
+    status: ConversationStatus
+    title: str  # derived from first user message
+    last_message: Optional[str] = None
+    last_message_at: Optional[datetime] = None
+    message_count: int = 0
+    created_at: datetime
+    updated_at: datetime
+
+
 class ChatResponse(BaseModel):
     conversation: ConversationOut
     user_message: ChatMessageOut

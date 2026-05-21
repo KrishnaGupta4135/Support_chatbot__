@@ -1,9 +1,11 @@
+{% import "_brand.html" as brand %}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{% block title %}Support Chatbot{% endblock %}</title>
+    <title>{% block title %}Nova Desk · AI helpdesk{% endblock %}</title>
+    <meta name="description" content="{{ brand.tagline() }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -25,11 +27,8 @@
     {% block layout %}
       <!-- Default top nav layout (auth + chat pages). Admin overrides this block. -->
       <header class="topbar">
-        <a href="{{ url_for('chat.index') }}" class="flex items-center gap-2 text-sm font-semibold" style="color:var(--text)">
-          <span class="avatar" style="width:2rem;height:2rem">
-            <i data-lucide="bot" style="width:1.05rem;height:1.05rem"></i>
-          </span>
-          <span>Support<span class="brand-text">Chat</span></span>
+        <a href="{{ url_for('chat.index') }}" class="brand-wordmark text-sm">
+          {{ brand.wordmark() }}
         </a>
         <div class="flex items-center gap-2">
           {% if current_user and current_user.role in ('admin', 'agent') %}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from models.conversation import Conversation, ConversationStatus
@@ -67,3 +68,79 @@ def mark_assigned(db: Session, conversation: Conversation, agent_id: int) -> Non
     conversation.status = ConversationStatus.HANDLED_BY_AGENT
     conversation.assigned_agent_id = agent_id
     db.commit()
+
+
+def list_user_conversations(
+    db: Session, *, user_id: int, limit: int = 100
+) -> List[dict]:
+    """Return conversation summaries (most recent first) for sidebar listing.
+
+    Each entry includes a derived ``title`` (first user message, truncated) and
+    the most recent message preview.
+    """
+    convs = (
+        db.query(Conversation)
+        .filter(Conversation.user_id == user_id)
+        .order_by(Conversation.updated_at.desc())
+        .limit(limit)
+        .all()
+    )
+    if not convs:
+        return []
+
+    first_user_msgs: dict[int, str] = {}
+    last_msgs: dict[int, tuple] = {}
+    counts: dict[int, int] = {}
+    for c in convs:
+        first_row = (
+            db.query(Message.content)
+            .filter(
+                Message.conversation_id == c.id,
+                Message.sender_type == MessageSender.USER,
+            )
+            .order_by(Message.id.asc())
+            .first()
+        )
+        if first_row:
+            first_user_msgs[c.id] = first_row[0]
+        last_row = (
+            db.query(Message.content, Message.timestamp)
+            .filter(Message.conversation_id == c.id)
+            .order_by(Message.id.desc())
+            .first()
+        )
+        if last_row:
+            last_msgs[c.id] = (last_row[0], last_row[1])
+        counts[c.id] = (
+            db.query(func.count(Message.id))
+            .filter(Message.conversation_id == c.id)
+            .scalar()
+            or 0
+        )
+
+    out: List[dict] = []
+    for c in convs:
+        first_msg = first_user_msgs.get(c.id) or ""
+        title = (first_msg.strip().splitlines()[0] if first_msg else "New chat")
+        if len(title) > 60:
+            title = title[:57].rstrip() + "…"
+        if not title:
+            title = "New chat"
+        last_content, last_at = last_msgs.get(c.id, (None, None))
+        preview = (last_content or "").strip().replace("\n", " ")
+        if len(preview) > 120:
+            preview = preview[:117] + "…"
+        out.append(
+            {
+                "id": c.id,
+                "session_id": c.session_id,
+                "status": c.status,
+                "title": title,
+                "last_message": preview or None,
+                "last_message_at": last_at,
+                "message_count": counts.get(c.id, 0),
+                "created_at": c.created_at,
+                "updated_at": c.updated_at,
+            }
+        )
+    return out
