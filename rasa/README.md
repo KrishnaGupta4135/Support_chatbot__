@@ -73,21 +73,6 @@ You should see a JSON body with `intent.name = "order_status"`,
 `intent.confidence > 0.8`, and an extracted entity `{ "entity": "order_id",
 "value": "12345" }`.
 
-## Adding intents
-
-1. Add 5+ examples to `data/nlu.yml` under a new `- intent:` block.
-2. Register the intent name in `domain.yml` under `intents:`.
-3. Optionally add a hard rule in `data/rules.yml` or a multi-turn story in
-   `data/stories.yml`.
-4. Re-train:
-
-   ```bash
-   rasa train --num-threads 4
-   ```
-
-5. Reload the running server: `rasa run` watches the `models/` directory and
-   picks up new models automatically when called with `--enable-api`.
-
 ## How this plugs into the LangGraph pipeline
 
 ```
