@@ -50,6 +50,35 @@ def _build_chat_response(state: dict, db: Session) -> ChatResponse:
         .first()
     )
 
+    # ``.first()`` returns Optional[Row]; if any of these rows are missing the
+    # workflow either failed to persist or someone rolled back between commit
+    # and read. ``ChatMessageOut.model_validate(None)`` would raise an opaque
+    # ``ValidationError`` and FastAPI would surface it as a bare 500 with no
+    # detail. Detect it up front, log which row went missing for debugging,
+    # and return a structured 500 instead.
+    if conv is None or bot_msg is None or user_msg is None:
+        logger.error(
+            "Workflow ran but DB rows are missing: conv=%s bot=%s user=%s "
+            "(conv_id=%s, bot_msg_id=%s, session_id=%s)",
+            conv is not None,
+            bot_msg is not None,
+            user_msg is not None,
+            conv_id,
+            bot_msg_id,
+            state.get("session_id"),
+        )
+        missing = []
+        if conv is None:
+            missing.append("conversation")
+        if bot_msg is None:
+            missing.append("bot_message")
+        if user_msg is None:
+            missing.append("user_message")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Chat response incomplete — missing: {', '.join(missing)}.",
+        )
+
     sources = [
         RetrievedChunk(
             text=src.get("text", ""),
