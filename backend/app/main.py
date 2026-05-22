@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.logger import get_logger
-from database.init_db import init_db, ensure_default_admin
+from database.init_db import ensure_default_admin, ensure_seed_data, init_db
 from routes import (
     agent,
     analytics,
@@ -45,6 +45,7 @@ def _startup() -> None:
     logger.info("Starting up (env=%s, db=%s)", settings.app_env, settings.database_url.split("@")[-1])
     init_db()
     ensure_default_admin()
+    ensure_seed_data()
 
 
 @app.get("/health", tags=["meta"])

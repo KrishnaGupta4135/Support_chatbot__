@@ -12,13 +12,27 @@ class RetrievedChunkDict(TypedDict, total=False):
     filename: str
 
 
+class HistoryTurn(TypedDict):
+    """A serialised LangChain message tuple kept on the graph state.
+
+    We use the dict form (not the BaseMessage object) so the state stays
+    JSON-serializable for any future LangGraph checkpointer.
+    """
+
+    role: str  # "user" | "assistant" | "system"
+    content: str
+
+
 class ChatState(TypedDict, total=False):
     # Input
     session_id: str
     user_id: Optional[int]
     message: str
     language: Optional[str]
-    history: List[Dict[str, str]]   # [{role, content}, ...]
+
+    # Memory (populated by history_loader_node)
+    history: List[HistoryTurn]      # most-recent N turns, oldest first
+    summary: Optional[str]          # rolling summary of older turns
 
     # Intent
     intent: Optional[str]

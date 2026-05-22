@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_brand.html" as brand %}
 {% block title %}Chat · Nova Desk{% endblock %}
 {% block content %}
   <div class="chat-workspace">
@@ -31,10 +32,10 @@
     {# ──────────── Active chat panel ──────────── #}
     <section class="chat-shell">
       <div class="chat-header">
-        <span class="brand-logo lg"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 4 L24 12 L24 22 L16 28 L8 22 L8 12 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" opacity="0.9"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg></span>
+        {{ brand.logo(size='lg') }}
         <div>
-          <div style="font-weight:600;font-size:0.95rem" id="active-title">Nova · AI assistant</div>
-          <div class="chat-status"><span class="pulse"></span> Online · grounded in your docs</div>
+          <div style="font-weight:600;font-size:0.95rem" id="active-title">Nova Assistant</div>
+          <div class="chat-status"><span class="pulse"></span> Online</div>
         </div>
         <div style="margin-left:auto;display:flex;gap:0.4rem">
           <button class="icon-btn" type="button" title="Toggle conversation list" id="toggle-sidebar-btn">
@@ -47,24 +48,27 @@
       </div>
 
       <div id="messages" class="chat-body">
-        <div id="empty-state" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 1rem;color:var(--text-muted)">
-          <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:linear-gradient(135deg,rgb(99 102 241 / 0.15),rgb(139 92 246 / 0.15));display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
-            <i data-lucide="sparkles" style="width:1.6rem;height:1.6rem;color:var(--brand-600)"></i>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-state-icon">
+            <i data-lucide="message-circle"></i>
           </div>
-          <div style="font-size:1rem;font-weight:600;color:var(--text)">How can Nova help today?</div>
-          <p style="max-width:30rem;font-size:0.85rem;margin-top:0.5rem">
-            Ask anything, or drop a PDF / DOCX / TXT / CSV / XLSX so Nova can ground answers in your own data.
-          </p>
-          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;justify-content:center;margin-top:1.25rem">
-            {% set suggestions = [
-              ('zap',          'What can you do?'),
-              ('file-text',    'Summarize the document I just uploaded'),
-              ('refresh-cw',   'How do I reset my password?'),
-              ('credit-card',  'What payment methods do you accept?'),
-            ] %}
-            {% for icon, prompt in suggestions %}
-              <button class="btn-secondary suggestion-btn" type="button" style="font-size:0.8rem" data-q="{{ prompt }}">
-                <i data-lucide="{{ icon }}"></i> {{ prompt }}
+          <div class="empty-state-title">How can we help?</div>
+          <p class="empty-state-sub">Pick a suggestion below or type your own question.</p>
+
+          {% set suggestions = [
+            ('package',     'Track an order',          'Where is my order?'),
+            ('rotate-ccw',  'Returns & refunds',       'How do I return an item?'),
+            ('credit-card', 'Payment methods',         'What payment methods do you accept?'),
+            ('key-round',   'Account access',          'How do I reset my password?'),
+          ] %}
+          <div class="suggestion-grid">
+            {% for icon, label, prompt in suggestions %}
+              <button class="suggestion-card" type="button" data-q="{{ prompt }}">
+                <span class="suggestion-icon"><i data-lucide="{{ icon }}"></i></span>
+                <span class="suggestion-text">
+                  <span class="suggestion-label">{{ label }}</span>
+                  <span class="suggestion-prompt">{{ prompt }}</span>
+                </span>
               </button>
             {% endfor %}
           </div>

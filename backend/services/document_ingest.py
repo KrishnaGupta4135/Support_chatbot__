@@ -89,3 +89,52 @@ def reindex_all(db: Session) -> int:
         ingest_document(db, doc.id)
         count += 1
     return count
+
+
+def ingest_text(db: Session, document_id: int, text: str) -> Document:
+    """Ingest a Document whose source is in-memory text (e.g. a fetched URL).
+
+    Mirrors :func:`ingest_document` but skips the file-system load step so
+    callers don't need to write a temp file just to re-read it.
+    """
+    doc = db.query(Document).filter(Document.id == document_id).first()
+    if doc is None:
+        raise ValueError(f"Document {document_id} not found.")
+
+    doc.upload_status = DocumentStatus.PROCESSING
+    doc.error = None
+    db.commit()
+
+    try:
+        if not text or not text.strip():
+            raise RuntimeError("No text to ingest.")
+
+        chunks = _split_text(text)
+        if not chunks:
+            raise RuntimeError("Text yielded no chunks after splitting.")
+
+        embeddings = embed_texts(chunks, db=db)
+        if len(embeddings) != len(chunks):
+            raise RuntimeError("Embedding count did not match chunk count.")
+
+        delete_by_document(doc.id)
+
+        ids = [f"doc-{doc.id}-chunk-{i}-{uuid.uuid4().hex[:8]}" for i in range(len(chunks))]
+        metadatas = [
+            {"document_id": doc.id, "filename": doc.filename, "chunk_index": i}
+            for i in range(len(chunks))
+        ]
+        upsert_chunks(ids=ids, texts=chunks, embeddings=embeddings, metadatas=metadatas)
+
+        doc.chunk_count = len(chunks)
+        doc.upload_status = DocumentStatus.INDEXED
+        doc.indexed_at = datetime.utcnow()
+        db.commit()
+        logger.info("Indexed text-source document %s with %d chunks.", doc.filename, len(chunks))
+        return doc
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Text ingestion failed for document %s: %s", doc.filename, exc)
+        doc.upload_status = DocumentStatus.FAILED
+        doc.error = str(exc)[:1000]
+        db.commit()
+        return doc

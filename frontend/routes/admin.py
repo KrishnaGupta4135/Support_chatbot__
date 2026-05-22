@@ -91,6 +91,22 @@ def documents_upload():
     return redirect(url_for("admin.documents"))
 
 
+@admin_bp.post("/documents/url")
+@require_admin("admin", "agent")
+def documents_url():
+    url = (request.form.get("url") or "").strip()
+    title = (request.form.get("title") or "").strip() or None
+    if not url:
+        flash("Enter a URL to ingest.", "error")
+        return redirect(url_for("admin.documents"))
+    try:
+        api_client.post("/api/documents/url", json={"url": url, "title": title})
+        flash(f"Fetched {url}. Indexing in the background.", "info")
+    except api_client.BackendError as exc:
+        flash(f"URL ingest failed: {exc}", "error")
+    return redirect(url_for("admin.documents"))
+
+
 @admin_bp.post("/documents/<int:doc_id>/delete")
 @require_admin("admin")
 def documents_delete(doc_id: int):

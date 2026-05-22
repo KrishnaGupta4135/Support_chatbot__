@@ -2,111 +2,51 @@
 {% import "_brand.html" as brand %}
 {% block title %}Sign in · Nova Desk{% endblock %}
 {% block layout %}
-  <div class="auth-shell">
-    <aside class="auth-marketing">
-      <div style="position:relative;z-index:1">
-        <div style="display:flex;align-items:center;gap:0.6rem;font-size:1.1rem;font-weight:700">
-          {{ brand.logo() }}
-          <span>Nova<span style="opacity:0.85">Desk</span></span>
-        </div>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-header">
+        {{ brand.logo(size='lg') }}
+        <h1>Sign in to Nova Desk</h1>
+        <p>Use your account credentials to continue.</p>
       </div>
-      <div style="position:relative;z-index:1">
-        <h1 style="font-size:2.25rem;font-weight:600;line-height:1.15;margin-bottom:1rem">
-          Your AI helpdesk,<br/>on call 24/7.
-        </h1>
-        <p style="opacity:0.85;max-width:32rem;font-size:0.95rem">
-          Nova answers customer questions instantly with document-grounded responses,
-          and escalates to a live agent the moment confidence dips.
-        </p>
 
-        <div class="auth-feature">
-          <div class="icon-wrap"><i data-lucide="message-square-text"></i></div>
-          <div>
-            <div style="font-weight:500">Real-time chat</div>
-            <div style="opacity:0.75;font-size:0.85rem">REST + WebSocket, multi-turn memory.</div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div style="margin-bottom:1rem">
+            {% for category, msg in messages %}
+              <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
+                <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
+                <div>{{ msg }}</div>
+              </div>
+            {% endfor %}
           </div>
-        </div>
-        <div class="auth-feature">
-          <div class="icon-wrap"><i data-lucide="file-search"></i></div>
-          <div>
-            <div style="font-weight:500">Document-grounded answers</div>
-            <div style="opacity:0.75;font-size:0.85rem">PDF · DOCX · TXT · CSV · XLSX with OpenAI embeddings.</div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="next" value="{{ next or '' }}" />
+        <label style="display:block;margin-bottom:0.85rem">
+          <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Email</span>
+          <div class="input-icon">
+            <i data-lucide="mail"></i>
+            <input class="input" type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" />
           </div>
-        </div>
-        <div class="auth-feature">
-          <div class="icon-wrap"><i data-lucide="headset"></i></div>
-          <div>
-            <div style="font-weight:500">Live-agent handover</div>
-            <div style="opacity:0.75;font-size:0.85rem">Auto-escalation when AI confidence is low.</div>
+        </label>
+        <label style="display:block;margin-bottom:1.25rem">
+          <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Password</span>
+          <div class="input-icon">
+            <i data-lucide="lock"></i>
+            <input class="input" type="password" name="password" required placeholder="••••••••" />
           </div>
-        </div>
+        </label>
+        <button class="btn" type="submit" style="width:100%">
+          <i data-lucide="log-in"></i> Sign in
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account? <a href="{{ url_for('auth.register') }}">Create one</a>
       </div>
-      <div style="position:relative;z-index:1;opacity:0.7;font-size:0.8rem">
-        © {{ 2026 }} Nova Desk · Powered by FastAPI, LangGraph, Rasa, and ChromaDB.
-      </div>
-    </aside>
-
-    <section class="auth-form-side">
-      <div style="width:100%;max-width:24rem">
-        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
-          <button class="btn-ghost" type="button" onclick="toggleTheme()" title="Toggle theme">
-            <i data-lucide="sun-moon"></i>
-          </button>
-        </div>
-
-        <h2 style="font-size:1.5rem;font-weight:600">Welcome back</h2>
-        <p class="muted" style="font-size:0.9rem;margin-top:0.25rem;margin-bottom:1.5rem">
-          Sign in to continue to your dashboard.
-        </p>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            <div style="margin-bottom:1rem">
-              {% for category, msg in messages %}
-                <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
-                  <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
-                  <div>{{ msg }}</div>
-                </div>
-              {% endfor %}
-            </div>
-          {% endif %}
-        {% endwith %}
-
-        <form method="post" action="{{ url_for('auth.login') }}">
-          <input type="hidden" name="next" value="{{ next or '' }}" />
-          <label style="display:block;margin-bottom:0.85rem">
-            <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Email</span>
-            <div class="input-icon">
-              <i data-lucide="mail"></i>
-              <input class="input" type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" />
-            </div>
-          </label>
-          <label style="display:block;margin-bottom:1.25rem">
-            <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Password</span>
-            <div class="input-icon">
-              <i data-lucide="lock"></i>
-              <input class="input" type="password" name="password" required placeholder="••••••••" />
-            </div>
-          </label>
-          <button class="btn" type="submit" style="width:100%">
-            <i data-lucide="log-in"></i> Sign in
-          </button>
-        </form>
-
-        <p class="muted" style="text-align:center;font-size:0.85rem;margin-top:1.25rem">
-          New here?
-          <a href="{{ url_for('auth.register') }}" style="color:var(--brand-600);font-weight:500;text-decoration:none">Create an account</a>
-        </p>
-
-        <div class="card" style="margin-top:1.25rem;padding:0.85rem 1rem;font-size:0.78rem">
-          <div style="display:flex;align-items:center;gap:0.5rem">
-            <i data-lucide="key-round" style="width:1rem;height:1rem;color:var(--brand-600)"></i>
-            <span class="muted">Demo admin:</span>
-            <span class="kbd">admin@example.com</span>
-            <span class="kbd">admin123</span>
-          </div>
-        </div>
-      </div>
-    </section>
+    </div>
   </div>
 {% endblock %}

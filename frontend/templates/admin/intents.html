@@ -3,12 +3,6 @@
 {% block crumb %}Workspace{% endblock %}
 {% block page_title %}Intents{% endblock %}
 {% block admin_content %}
-  <p class="muted" style="max-width:48rem;margin-bottom:1.25rem;font-size:0.9rem">
-    Intents define how the chatbot classifies user queries. The LLM picks the best match from this catalog
-    (falling back to Rasa when configured). A <em>response template</em> is injected into the assistant's
-    prompt when the matching intent is detected.
-  </p>
-
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:1.25rem">
     <form class="card" style="padding:1.25rem" method="post" action="{{ url_for('admin.intents_create') }}">
       <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">

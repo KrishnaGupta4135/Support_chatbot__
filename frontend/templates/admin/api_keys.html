@@ -3,11 +3,6 @@
 {% block crumb %}Settings{% endblock %}
 {% block page_title %}External API keys{% endblock %}
 {% block admin_content %}
-  <p class="muted" style="max-width:48rem;margin-bottom:1.25rem;font-size:0.9rem">
-    Manage credentials for third-party providers. Values are encrypted with Fernet
-    using <span class="kbd">APP_ENCRYPTION_KEY</span> before being stored.
-  </p>
-
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:1.25rem">
     <form class="card" style="padding:1.25rem" method="post" action="{{ url_for('admin.api_keys_save') }}">
       <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">

@@ -50,19 +50,44 @@
     const e = $("empty-state");
     if (e) e.style.display = "";
   }
+  const SUGGESTIONS = [
+    { icon: "package",     label: "Track an order",     q: "Where is my order?" },
+    { icon: "rotate-ccw",  label: "Returns & refunds",  q: "How do I return an item?" },
+    { icon: "credit-card", label: "Payment methods",    q: "What payment methods do you accept?" },
+    { icon: "key-round",   label: "Account access",     q: "How do I reset my password?" },
+  ];
+
+  function suggestionCardsHTML() {
+    return (
+      '<div class="suggestion-grid">' +
+      SUGGESTIONS.map(
+        (s) =>
+          '<button class="suggestion-card" type="button" data-q="' + escapeHtml(s.q) + '">' +
+            '<span class="suggestion-icon"><i data-lucide="' + s.icon + '"></i></span>' +
+            '<span class="suggestion-text">' +
+              '<span class="suggestion-label">' + escapeHtml(s.label) + '</span>' +
+              '<span class="suggestion-prompt">' + escapeHtml(s.q) + '</span>' +
+            "</span>" +
+          "</button>"
+      ).join("") +
+      "</div>"
+    );
+  }
+
   function clearMessages() {
     messagesEl.innerHTML =
-      '<div id="empty-state" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 1rem;color:var(--text-muted)">' +
-      '<div style="width:3.5rem;height:3.5rem;border-radius:50%;background:linear-gradient(135deg,rgb(99 102 241 / 0.15),rgb(139 92 246 / 0.15));display:flex;align-items:center;justify-content:center;margin-bottom:1rem"><i data-lucide="sparkles" style="width:1.6rem;height:1.6rem;color:var(--brand-600)"></i></div>' +
-      '<div style="font-size:1rem;font-weight:600;color:var(--text)">How can Nova help today?</div>' +
-      '<p style="max-width:30rem;font-size:0.85rem;margin-top:0.5rem">Ask anything, or drop a document so Nova can ground answers in your own data.</p>' +
+      '<div id="empty-state" class="empty-state">' +
+      '<div class="empty-state-icon"><i data-lucide="message-circle"></i></div>' +
+      '<div class="empty-state-title">How can we help?</div>' +
+      '<p class="empty-state-sub">Pick a suggestion below or type your own question.</p>' +
+      suggestionCardsHTML() +
       "</div>";
     if (window.renderIcons) window.renderIcons();
   }
 
   // ───────────────────── avatars / rendering ─────────────────────
   function botAvatarHTML() {
-    return '<span class="avatar" style="background:linear-gradient(135deg,var(--brand-600),var(--accent-600))"><i data-lucide="sparkles" style="width:1rem;height:1rem"></i></span>';
+    return '<span class="avatar"><i data-lucide="sparkles" style="width:1rem;height:1rem"></i></span>';
   }
   function userAvatarHTML() {
     return '<span class="avatar">' + escapeHtml(userInitial) + "</span>";
@@ -406,12 +431,16 @@
     }
   });
 
-  document.querySelectorAll(".suggestion-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      inputEl.value = btn.dataset.q || "";
-      autoresize();
-      inputEl.focus();
-    });
+  // Delegated click handler — works for cards rendered after page load
+  // (e.g. when the user starts a new chat via clearMessages()).
+  messagesEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".suggestion-card, .suggestion-btn");
+    if (!btn) return;
+    const q = btn.dataset.q || "";
+    if (!q) return;
+    inputEl.value = q;
+    autoresize();
+    formEl.requestSubmit();
   });
 
   formEl.addEventListener("submit", (e) => {

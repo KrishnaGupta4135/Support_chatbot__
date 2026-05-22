@@ -69,6 +69,14 @@ class Settings(BaseSettings):
     rag_min_score: float = 0.15
     low_confidence_threshold: float = 0.35
 
+    # Conversational memory (LangChain + LangGraph)
+    memory_recent_turns: int = 8       # keep this many most-recent turns verbatim
+    memory_summary_threshold: int = 12 # summarize older turns once we exceed this many
+
+    # URL ingestion
+    url_fetch_timeout_seconds: int = 15
+    url_max_bytes: int = 5_000_000     # 5 MB cap on fetched HTML/text
+
     # SMTP
     smtp_host: str = ""
     smtp_port: int = 587

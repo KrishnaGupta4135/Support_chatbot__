@@ -35,6 +35,8 @@ pdfplumber>=0.11,<1.0
 python-docx>=1.1,<2.0
 openpyxl>=3.1,<4.0
 pytesseract>=0.3,<1.0          # optional OCR; tesseract binary must be installed on host
+beautifulsoup4>=4.12,<5.0      # URL ingestion (HTML → plain text)
+lxml>=5.2,<6.0                 # parser backend for beautifulsoup4
 
 # HTTP / Rasa client
 httpx>=0.28,<1.0

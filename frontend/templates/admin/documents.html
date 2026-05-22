@@ -3,14 +3,15 @@
 {% block crumb %}Workspace{% endblock %}
 {% block page_title %}Documents{% endblock %}
 {% block admin_content %}
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
-    <p class="muted" style="max-width:48rem;font-size:0.9rem">
-      Uploaded files are chunked and embedded with OpenAI <span class="kbd">text-embedding-3-small</span>,
-      then stored in ChromaDB so the assistant can ground answers in them.
-    </p>
+  <div style="display:flex;justify-content:flex-end;align-items:center;gap:0.5rem;margin-bottom:1.25rem;flex-wrap:wrap">
+    <form method="post" action="{{ url_for('admin.documents_url') }}" style="display:flex;align-items:center;gap:0.4rem">
+      <input class="input" name="url" type="url" placeholder="https://example.com/article" required
+             style="width:18rem;height:2.25rem;font-size:0.85rem" />
+      <button class="btn-secondary" type="submit"><i data-lucide="link"></i> Add URL</button>
+    </form>
     <form method="post" action="{{ url_for('admin.documents_upload') }}" enctype="multipart/form-data" style="display:flex;align-items:center;gap:0.5rem">
       <label class="btn" style="cursor:pointer">
-        <i data-lucide="upload"></i> Upload document
+        <i data-lucide="upload"></i> Upload file
         <input type="file" name="file" required accept=".pdf,.docx,.txt,.md,.csv,.xlsx" style="display:none" onchange="this.form.submit()" />
       </label>
     </form>
