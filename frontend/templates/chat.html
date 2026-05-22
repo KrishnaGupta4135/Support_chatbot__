@@ -110,7 +110,7 @@
       deleteChat:     "{{ url_for('chat.delete_conversation', sid='__SID__') }}",
     };
     window.CHAT_USER_INITIAL = "{{ (current_user.name or current_user.email or 'U')[:1]|upper if current_user else 'U' }}";
-    window.CHAT_SIGNED_IN = {{ 'true' if current_user else 'false' }};
+    window.CHAT_SIGNED_IN = "{{ 'true' if current_user else 'false' }}" === "true";
     window.CHAT_ACTIVE_SID = "{{ session_id }}";
   </script>
   <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
