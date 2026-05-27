@@ -1,0 +1,126 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ order.order_number }} · Orders{% endblock %}
+{% block crumb %}Commerce · Orders{% endblock %}
+{% block page_title %}{{ order.order_number }}{% endblock %}
+{% block admin_content %}
+  {% set status_map = {
+    'pending':    'warning',
+    'paid':       'brand',
+    'processing': 'brand',
+    'shipped':    'brand',
+    'delivered':  'success',
+    'cancelled':  'danger',
+    'refunded':   'neutral',
+  } %}
+
+  <div style="margin-bottom:1rem">
+    <a class="btn-ghost" href="{{ url_for('admin.orders') }}"><i data-lucide="arrow-left"></i> All orders</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:1.25rem">
+    <div class="card" style="overflow:hidden">
+      <div style="padding:1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="faint" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;font-weight:600">Order number</div>
+          <div style="font-family:ui-monospace,monospace;font-size:1.1rem;font-weight:700;margin-top:0.2rem">{{ order.order_number }}</div>
+        </div>
+        <div style="text-align:right">
+          <span class="badge badge-{{ status_map.get(order.status, 'neutral') }}" style="font-size:0.85rem;padding:0.35rem 0.7rem">
+            <span class="dot"></span>{{ order.status }}
+          </span>
+          <div class="muted" style="font-size:0.78rem;margin-top:0.3rem">
+            Placed {{ order.placed_at[:10] if order.placed_at is string else order.placed_at.strftime('%Y-%m-%d') }}
+          </div>
+        </div>
+      </div>
+
+      <table class="table" style="margin:0">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th style="text-align:right">Qty</th>
+            <th style="text-align:right">Unit price</th>
+            <th style="text-align:right">Line total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in order['items'] %}
+            <tr>
+              <td style="font-weight:500">{{ it.product_name or '—' }}</td>
+              <td class="muted" style="font-family:ui-monospace,monospace;font-size:0.82rem">{{ it.product_sku or '—' }}</td>
+              <td style="text-align:right">{{ it.quantity }}</td>
+              <td style="text-align:right">${{ '%.2f' % it.unit_price }}</td>
+              <td style="text-align:right;font-weight:600">${{ '%.2f' % it.line_total }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="muted" style="padding:1.5rem;text-align:center">No line items.</td></tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" style="text-align:right;font-weight:600">Total</td>
+            <td style="text-align:right;font-weight:700;font-size:1.05rem">
+              ${{ '%.2f' % order.total_amount }} <span class="muted" style="font-size:0.78rem">{{ order.currency }}</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+      <div class="card" style="padding:1.25rem">
+        <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:0.75rem">
+          <i data-lucide="user" style="width:1rem;height:1rem;vertical-align:-2px;color:var(--brand-600)"></i>
+          Customer
+        </h3>
+        {% if order.customer_id %}
+          <a href="{{ url_for('admin.customer_detail', customer_id=order.customer_id) }}"
+             style="font-weight:600;color:var(--text);text-decoration:none">
+            {{ order.customer_name or 'Customer #' ~ order.customer_id }}
+          </a>
+          <div class="muted" style="font-size:0.85rem;margin-top:0.2rem">{{ order.customer_email or '' }}</div>
+        {% else %}
+          <span class="muted">Anonymous</span>
+        {% endif %}
+
+        {% if order.shipping_address %}
+          <h4 style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-top:1rem;margin-bottom:0.4rem">Shipping address</h4>
+          <pre style="white-space:pre-wrap;font-size:0.85rem;color:var(--text);font-family:inherit;margin:0">{{ order.shipping_address }}</pre>
+        {% endif %}
+      </div>
+
+      <form class="card" style="padding:1.25rem" method="post" action="{{ url_for('admin.order_update_status', order_id=order.id) }}">
+        <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:0.75rem">
+          <i data-lucide="refresh-ccw" style="width:1rem;height:1rem;vertical-align:-2px;color:var(--brand-600)"></i>
+          Update order
+        </h3>
+        <label style="display:block;margin-bottom:0.65rem">
+          <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Status</span>
+          <select class="select" name="status">
+            {% for s in order_statuses %}
+              <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label style="display:block;margin-bottom:0.65rem">
+          <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Tracking number</span>
+          <input class="input" name="tracking_number" value="{{ order.tracking_number or '' }}" placeholder="Carrier tracking ID" />
+        </label>
+        <label style="display:block;margin-bottom:0.85rem">
+          <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Internal notes</span>
+          <textarea class="textarea" name="notes" rows="3" placeholder="(optional)">{{ order.notes or '' }}</textarea>
+        </label>
+        <button class="btn" style="width:100%;justify-content:center"><i data-lucide="check"></i> Save</button>
+
+        {% if order.tracking_number or order.shipped_at or order.delivered_at %}
+          <dl style="margin-top:1rem;display:grid;grid-template-columns:auto 1fr;gap:0.3rem 0.6rem;font-size:0.8rem">
+            {% if order.tracking_number %}<dt class="faint">Tracking</dt><dd style="font-family:ui-monospace,monospace">{{ order.tracking_number }}</dd>{% endif %}
+            {% if order.shipped_at %}<dt class="faint">Shipped</dt><dd>{{ order.shipped_at[:10] if order.shipped_at is string else order.shipped_at.strftime('%Y-%m-%d') }}</dd>{% endif %}
+            {% if order.delivered_at %}<dt class="faint">Delivered</dt><dd>{{ order.delivered_at[:10] if order.delivered_at is string else order.delivered_at.strftime('%Y-%m-%d') }}</dd>{% endif %}
+          </dl>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+{% endblock %}

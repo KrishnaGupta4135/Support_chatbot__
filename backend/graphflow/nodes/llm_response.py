@@ -35,7 +35,7 @@ def _build_messages(state: ChatState, intent_template: str | None) -> List[Dict[
         sources_text += f"\n[{i}] (score={hit['score']:.3f}, file={hit.get('filename')})\n{hit['text']}\n"
 
     system_parts = [
-        "You are Nova, the AI assistant for Nova Desk customer support.",
+        "You are Retriva, the AI assistant for Retriva customer support.",
         "Be concise, accurate, and grounded in the retrieved knowledge passages.",
         "If the passages don't answer the question, say so and offer escalation.",
         "Reference order numbers and tracking IDs verbatim when present in context.",

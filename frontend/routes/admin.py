@@ -46,18 +46,26 @@ def overview():
         data = api_client.get("/api/analytics/overview", params={"days": 7})
     except api_client.BackendError:
         data = None
-    return render_template("admin/overview.html", data=data)
+    try:
+        commerce = api_client.get("/api/analytics/commerce", params={"days": 30})
+    except api_client.BackendError:
+        commerce = None
+    return render_template("admin/overview.html", data=data, commerce=commerce)
 
 
 @admin_bp.get("/analytics")
 @require_admin("admin", "agent")
 def analytics():
-    days = int(request.args.get("days") or 7)
+    days = int(request.args.get("days") or 30)
     try:
         data = api_client.get("/api/analytics/overview", params={"days": days})
     except api_client.BackendError:
         data = None
-    return render_template("admin/analytics.html", data=data, days=days)
+    try:
+        commerce = api_client.get("/api/analytics/commerce", params={"days": days})
+    except api_client.BackendError:
+        commerce = None
+    return render_template("admin/analytics.html", data=data, commerce=commerce, days=days)
 
 
 # ───────────────────────── Documents ────────────────────────────────────
@@ -260,6 +268,162 @@ def users_create():
     except api_client.BackendError as exc:
         flash(f"Failed: {exc}", "error")
     return redirect(url_for("admin.users"))
+
+
+# ───────────────────────── Customers ────────────────────────────────────
+ORDER_STATUSES = (
+    "pending",
+    "paid",
+    "processing",
+    "shipped",
+    "delivered",
+    "cancelled",
+    "refunded",
+)
+
+
+@admin_bp.get("/customers")
+@require_admin("admin", "agent")
+def customers():
+    q = (request.args.get("q") or "").strip() or None
+    params = {"limit": 200}
+    if q:
+        params["q"] = q
+    try:
+        rows = api_client.get("/api/customers", params=params)
+    except api_client.BackendError:
+        rows = []
+    return render_template("admin/customers.html", customers=rows, q=q or "")
+
+
+@admin_bp.post("/customers/create")
+@require_admin("admin", "agent")
+def customers_create():
+    payload = {
+        "name": (request.form.get("name") or "").strip(),
+        "email": (request.form.get("email") or "").strip(),
+        "phone": (request.form.get("phone") or "").strip() or None,
+        "country": (request.form.get("country") or "").strip() or None,
+    }
+    if not payload["name"] or not payload["email"]:
+        flash("Name and email are required.", "error")
+        return redirect(url_for("admin.customers"))
+    try:
+        created = api_client.post("/api/customers", json=payload)
+        flash(f"Customer {created.get('name')} created.", "info")
+    except api_client.BackendError as exc:
+        flash(f"Failed: {exc}", "error")
+    return redirect(url_for("admin.customers"))
+
+
+@admin_bp.get("/customers/<int:customer_id>")
+@require_admin("admin", "agent")
+def customer_detail(customer_id: int):
+    try:
+        customer = api_client.get(f"/api/customers/{customer_id}")
+    except api_client.BackendError as exc:
+        flash(f"Customer not found: {exc}", "error")
+        return redirect(url_for("admin.customers"))
+    try:
+        orders = api_client.get(f"/api/customers/{customer_id}/orders")
+    except api_client.BackendError:
+        orders = []
+    return render_template(
+        "admin/customer_detail.html",
+        customer=customer,
+        orders=orders,
+        order_statuses=ORDER_STATUSES,
+    )
+
+
+@admin_bp.post("/customers/<int:customer_id>/update")
+@require_admin("admin", "agent")
+def customer_update(customer_id: int):
+    payload = {
+        "name": (request.form.get("name") or "").strip() or None,
+        "email": (request.form.get("email") or "").strip() or None,
+        "phone": (request.form.get("phone") or "").strip() or None,
+        "country": (request.form.get("country") or "").strip() or None,
+    }
+    payload = {k: v for k, v in payload.items() if v is not None}
+    try:
+        api_client.put(f"/api/customers/{customer_id}", json=payload)
+        flash("Customer updated.", "info")
+    except api_client.BackendError as exc:
+        flash(f"Update failed: {exc}", "error")
+    return redirect(url_for("admin.customer_detail", customer_id=customer_id))
+
+
+@admin_bp.post("/customers/<int:customer_id>/delete")
+@require_admin("admin")
+def customer_delete(customer_id: int):
+    try:
+        api_client.delete(f"/api/customers/{customer_id}")
+        flash("Customer deleted.", "info")
+    except api_client.BackendError as exc:
+        flash(f"Delete failed: {exc}", "error")
+    return redirect(url_for("admin.customers"))
+
+
+# ───────────────────────── Orders ───────────────────────────────────────
+@admin_bp.get("/orders")
+@require_admin("admin", "agent")
+def orders():
+    status = (request.args.get("status") or "").strip().lower() or None
+    q = (request.args.get("q") or "").strip() or None
+    params: dict = {"limit": 200}
+    if status and status in ORDER_STATUSES:
+        params["status"] = status
+    if q:
+        params["q"] = q
+    try:
+        rows = api_client.get("/api/orders", params=params)
+    except api_client.BackendError:
+        rows = []
+    return render_template(
+        "admin/orders.html",
+        orders=rows,
+        status=status or "",
+        q=q or "",
+        order_statuses=ORDER_STATUSES,
+    )
+
+
+@admin_bp.get("/orders/<int:order_id>")
+@require_admin("admin", "agent")
+def order_detail(order_id: int):
+    try:
+        order = api_client.get(f"/api/orders/{order_id}")
+    except api_client.BackendError as exc:
+        flash(f"Order not found: {exc}", "error")
+        return redirect(url_for("admin.orders"))
+    return render_template(
+        "admin/order_detail.html",
+        order=order,
+        order_statuses=ORDER_STATUSES,
+    )
+
+
+@admin_bp.post("/orders/<int:order_id>/status")
+@require_admin("admin", "agent")
+def order_update_status(order_id: int):
+    status = (request.form.get("status") or "").strip().lower()
+    if status not in ORDER_STATUSES:
+        flash("Invalid order status.", "error")
+        return redirect(url_for("admin.order_detail", order_id=order_id))
+    payload: dict = {"status": status}
+    tracking = (request.form.get("tracking_number") or "").strip()
+    notes = (request.form.get("notes") or "").strip()
+    if tracking:
+        payload["tracking_number"] = tracking
+    if notes:
+        payload["notes"] = notes
+    try:
+        api_client.patch(f"/api/orders/{order_id}/status", json=payload)
+        flash(f"Order set to {status}.", "info")
+    except api_client.BackendError as exc:
+        flash(f"Update failed: {exc}", "error")
+    return redirect(url_for("admin.order_detail", order_id=order_id))
 
 
 # ───────────────────────── Live-agent inbox ────────────────────────────

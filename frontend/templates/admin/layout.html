@@ -6,7 +6,7 @@
       <div style="padding:1.25rem 1.25rem 0.5rem;display:flex;align-items:center;gap:0.6rem">
         {{ brand.logo() }}
         <div>
-          <div style="font-weight:700;font-size:0.95rem">Nova<span class="brand-text">Desk</span></div>
+          <div style="font-weight:700;font-size:0.95rem">Retr<span class="brand-text">iva</span></div>
           <div class="faint" style="font-size:0.7rem">Operations console</div>
         </div>
       </div>
@@ -19,6 +19,17 @@
         ] %}
         {% for endpoint, label, icon in nav %}
           <a href="{{ url_for(endpoint) }}" class="sidebar-link {% if request.endpoint == endpoint %}active{% endif %}">
+            <i data-lucide="{{ icon }}"></i> {{ label }}
+          </a>
+        {% endfor %}
+
+        <div class="faint" style="font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;padding:1rem 1.25rem 0.5rem">Commerce</div>
+        {% set nav = [
+          ('admin.customers',   'Customers',   'users-round',  ['admin.customers', 'admin.customer_detail']),
+          ('admin.orders',      'Orders',      'package',      ['admin.orders',    'admin.order_detail']),
+        ] %}
+        {% for endpoint, label, icon, active_endpoints in nav %}
+          <a href="{{ url_for(endpoint) }}" class="sidebar-link {% if request.endpoint in active_endpoints %}active{% endif %}">
             <i data-lucide="{{ icon }}"></i> {{ label }}
           </a>
         {% endfor %}
@@ -90,4 +101,9 @@
       </main>
     </div>
   </div>
+{% endblock %}
+{% block scripts %}
+  <!-- Chart.js for admin dashboards (small CDN bundle) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  {% block admin_scripts %}{% endblock %}
 {% endblock %}

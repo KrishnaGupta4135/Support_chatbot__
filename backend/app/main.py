@@ -14,8 +14,10 @@ from routes import (
     api_keys,
     auth,
     chat,
+    customers,
     documents,
     intents,
+    orders,
     users,
 )
 
@@ -62,3 +64,5 @@ app.include_router(users.router,      prefix="/api/users",       tags=["users"])
 app.include_router(api_keys.router,   prefix="/api/api-keys",    tags=["api-keys"])
 app.include_router(analytics.router,  prefix="/api/analytics",   tags=["analytics"])
 app.include_router(agent.router,      prefix="/api/agent",       tags=["agent"])
+app.include_router(customers.router,  prefix="/api/customers",   tags=["customers"])
+app.include_router(orders.router,     prefix="/api/orders",      tags=["orders"])

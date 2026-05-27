@@ -5,60 +5,159 @@
 {% block admin_content %}
   <form method="get" action="{{ url_for('admin.analytics') }}" style="display:flex;justify-content:flex-end;margin-bottom:1.25rem">
     <select class="select" name="days" onchange="this.form.submit()" style="width:auto;min-width:12rem">
-      {% for opt in [1, 7, 30, 90] %}
+      {% for opt in [7, 14, 30, 60, 90] %}
         <option value="{{ opt }}" {% if opt == days %}selected{% endif %}>
-          Last {{ opt }} day{{ '' if opt == 1 else 's' }}
+          Last {{ opt }} days
         </option>
       {% endfor %}
     </select>
   </form>
 
-  {% if not data %}
-    <div class="card" style="padding:2rem;text-align:center" class="muted">
+  {% if not data and not commerce %}
+    <div class="card" style="padding:2rem;text-align:center">
       <i data-lucide="bar-chart-3" style="width:1.5rem;height:1.5rem;color:var(--text-muted)"></i>
       <p class="muted" style="margin-top:0.5rem">No data yet.</p>
     </div>
   {% else %}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
-      <div class="card" style="padding:1.25rem">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
-          <h3 style="font-size:1rem;font-weight:600">Top intents</h3>
-          <i data-lucide="trending-up" style="color:var(--text-muted);width:1rem;height:1rem"></i>
-        </div>
-        {% set max_v = (data.top_intents | map(attribute='value') | list | max | default(1)) %}
-        <ul style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.85rem">
-          {% for item in data.top_intents %}
-            <li>
-              <div style="display:flex;justify-content:space-between;margin-bottom:0.25rem">
-                <span style="font-family:ui-monospace,monospace">{{ item.label }}</span>
-                <span class="muted">{{ item.value|int }}</span>
+
+    {% if commerce %}
+      {% set commerce_kpis = [
+        ('Revenue',          '$' ~ ('%.0f' % commerce.total_revenue),   'dollar-sign',   'success'),
+        ('Orders',           commerce.total_orders,                     'package',       'brand'),
+        ('Avg order value',  '$' ~ ('%.2f' % ((commerce.total_revenue / commerce.total_orders) if commerce.total_orders else 0)), 'wallet', 'brand'),
+        ('Active customers', commerce.total_customers,                  'users-round',   'success'),
+        ('Open orders',      commerce.open_orders,                      'clock',         'warning'),
+        ('In transit',       commerce.in_transit,                       'truck',         'brand'),
+        ('Delivered · 30d',  commerce.delivered_last_30d,               'check-circle-2','success'),
+        ('Avg response',    (data.avg_response_time_ms|round(0)|int if data else 0)|string ~ ' ms', 'gauge', 'brand'),
+      ] %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:1rem;margin-bottom:1.25rem">
+        {% for label, value, icon, tone in commerce_kpis %}
+          <div class="stat-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="stat-label">{{ label }}</div>
+                <div class="stat-value" style="font-size:1.45rem">{{ value }}</div>
               </div>
-              <div style="height:0.35rem;background:var(--surface-hover);border-radius:9999px;overflow:hidden">
-                <div style="width:{{ (item.value / max_v * 100)|round(0) }}%;height:100%;background:linear-gradient(90deg,var(--brand-600),var(--accent-600))"></div>
-              </div>
-            </li>
-          {% else %}
-            <li class="muted">No data.</li>
-          {% endfor %}
-        </ul>
+              <span class="stat-icon stat-icon-{{ tone }}"><i data-lucide="{{ icon }}"></i></span>
+            </div>
+          </div>
+        {% endfor %}
       </div>
 
-      <div class="card" style="padding:1.25rem">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
-          <h3 style="font-size:1rem;font-weight:600">Frequently unanswered</h3>
-          <i data-lucide="alert-triangle" style="color:var(--text-muted);width:1rem;height:1rem"></i>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem">
+        <div class="card" style="padding:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+            <div>
+              <h3 style="font-size:0.95rem;font-weight:600">Revenue trend</h3>
+              <div class="muted" style="font-size:0.78rem;margin-top:0.2rem">Daily sales over the last {{ days }} days</div>
+            </div>
+            <i data-lucide="line-chart" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
+          </div>
+          <canvas id="anSales" height="120"
+                  data-labels='{{ commerce.sales_over_time | map(attribute="date") | list | tojson }}'
+                  data-values='{{ commerce.sales_over_time | map(attribute="value") | list | tojson }}'></canvas>
         </div>
-        <ul style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.85rem">
-          {% for item in data.top_unanswered %}
-            <li style="display:flex;justify-content:space-between;gap:0.5rem;padding:0.5rem 0.7rem;border:1px solid var(--border);border-radius:8px">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ item.label }}</span>
-              <span class="badge badge-warning"><span class="dot"></span>{{ item.value|int }}</span>
-            </li>
-          {% else %}
-            <li class="muted">No escalations during this window.</li>
-          {% endfor %}
-        </ul>
+
+        <div class="card" style="padding:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+            <h3 style="font-size:0.95rem;font-weight:600">Revenue by status</h3>
+            <i data-lucide="pie-chart" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
+          </div>
+          <canvas id="anRevByStatus" height="200"
+                  data-labels='{{ commerce.revenue_by_status | map(attribute="label") | list | tojson }}'
+                  data-values='{{ commerce.revenue_by_status | map(attribute="value") | list | tojson }}'></canvas>
+        </div>
       </div>
-    </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1.25rem">
+        <div class="card" style="padding:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+            <h3 style="font-size:0.95rem;font-weight:600">Order pipeline</h3>
+            <i data-lucide="layers" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
+          </div>
+          <canvas id="anOrderStatus" height="200"
+                  data-labels='{{ commerce.orders_by_status | map(attribute="label") | list | tojson }}'
+                  data-values='{{ commerce.orders_by_status | map(attribute="value") | list | tojson }}'></canvas>
+        </div>
+
+        <div class="card" style="padding:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+            <h3 style="font-size:0.95rem;font-weight:600">Top products · revenue</h3>
+            <i data-lucide="bar-chart-2" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
+          </div>
+          <canvas id="anTopRev" height="200"
+                  data-labels='{{ commerce.top_revenue_products | map(attribute="label") | list | tojson }}'
+                  data-values='{{ commerce.top_revenue_products | map(attribute="value") | list | tojson }}'></canvas>
+        </div>
+
+        <div class="card" style="padding:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+            <h3 style="font-size:0.95rem;font-weight:600">Customers by country</h3>
+            <i data-lucide="globe-2" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
+          </div>
+          <canvas id="anCountries" height="200"
+                  data-labels='{{ commerce.top_countries | map(attribute="label") | list | tojson }}'
+                  data-values='{{ commerce.top_countries | map(attribute="value") | list | tojson }}'></canvas>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if data %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.25rem">
+        <div class="card" style="padding:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <h3 style="font-size:1rem;font-weight:600">Top intents</h3>
+            <i data-lucide="trending-up" style="color:var(--text-muted);width:1rem;height:1rem"></i>
+          </div>
+          {% set max_v = (data.top_intents | map(attribute='value') | list | max | default(1)) %}
+          <ul style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.85rem">
+            {% for item in data.top_intents %}
+              <li>
+                <div style="display:flex;justify-content:space-between;margin-bottom:0.25rem">
+                  <span style="font-family:ui-monospace,monospace">{{ item.label }}</span>
+                  <span class="muted">{{ item.value|int }}</span>
+                </div>
+                <div style="height:0.35rem;background:var(--surface-hover);border-radius:9999px;overflow:hidden">
+                  <div style="width:{{ (item.value / max_v * 100)|round(0) }}%;height:100%;background:var(--gradient-brand)"></div>
+                </div>
+              </li>
+            {% else %}
+              <li class="muted">No data.</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="card" style="padding:1.25rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+            <h3 style="font-size:1rem;font-weight:600">Frequently unanswered</h3>
+            <i data-lucide="alert-triangle" style="color:var(--text-muted);width:1rem;height:1rem"></i>
+          </div>
+          <ul style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.85rem">
+            {% for item in data.top_unanswered %}
+              <li style="display:flex;justify-content:space-between;gap:0.5rem;padding:0.5rem 0.7rem;border:1px solid var(--border);border-radius:8px">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ item.label }}</span>
+                <span class="badge badge-warning"><span class="dot"></span>{{ item.value|int }}</span>
+              </li>
+            {% else %}
+              <li class="muted">No escalations during this window.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
   {% endif %}
+{% endblock %}
+
+{% block admin_scripts %}
+  <script src="{{ url_for('static', filename='js/admin_charts.js') }}"></script>
+  <script>
+    if (window.RetrivaCharts) {
+      RetrivaCharts.lineChart("anSales",        { color: "#7c3aed", fill: true,  valuePrefix: "$" });
+      RetrivaCharts.doughnutChart("anRevByStatus");
+      RetrivaCharts.doughnutChart("anOrderStatus");
+      RetrivaCharts.barChart("anTopRev",        { horizontal: true });
+      RetrivaCharts.barChart("anCountries",     { horizontal: true });
+    }
+  </script>
 {% endblock %}

@@ -1,54 +1,60 @@
-/* ---------- Design tokens ---------- *
- * Production palette: single muted blue + slate scale. No marketing
- * gradients — solid colors only, sparing use of the accent. */
+/* ---------- Retriva design tokens ----------
+ * Purple/indigo gradient brand. Soft lavender canvas for marketing pages,
+ * clean white surfaces for app chrome. */
 :root {
-  --brand-50:  #eff6ff;
-  --brand-100: #dbeafe;
-  --brand-500: #3b82f6;
-  --brand-600: #2563eb;   /* primary action color */
-  --brand-700: #1d4ed8;
-  --accent-500: #2563eb;  /* alias of --brand-600 to neutralise old gradient calls */
-  --accent-600: #1d4ed8;
+  --brand-50:   #f3f1ff;
+  --brand-100:  #e9e5ff;
+  --brand-300:  #b9a8ff;
+  --brand-500:  #7c3aed;   /* vivid violet — used in headings/links */
+  --brand-600:  #6d28d9;   /* primary action */
+  --brand-700:  #5b21b6;   /* hover */
+  --accent-500: #4f46e5;   /* indigo — paired with brand for gradient */
+  --accent-600: #4338ca;
+  --gradient-brand: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+
   --success:   #15803d;
   --warning:   #b45309;
   --danger:    #b91c1c;
 
   --surface:        #ffffff;
-  --surface-muted:  #f8fafc;
-  --surface-hover:  #f1f5f9;
-  --border:         #e2e8f0;
-  --border-strong:  #cbd5e1;
-  --text:           #0f172a;
-  --text-muted:     #475569;
-  --text-faint:     #94a3b8;
+  --surface-muted:  #faf9ff;   /* very faint lavender */
+  --surface-hover:  #f3f1ff;
+  --border:         #e9e5ff;
+  --border-strong:  #c4b5fd;
+  --text:           #1e1b4b;   /* deep indigo-ink */
+  --text-muted:     #4c4570;
+  --text-faint:     #8b87a8;
 
-  --radius:         10px;
-  --radius-sm:      6px;
-  --shadow-card:    0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
-  --shadow-pop:     0 4px 12px -4px rgb(15 23 42 / 0.18);
+  --radius:         12px;
+  --radius-sm:      8px;
+  --shadow-card:    0 1px 2px rgb(30 27 75 / 0.04), 0 4px 16px -6px rgb(124 58 237 / 0.12);
+  --shadow-pop:     0 8px 24px -8px rgb(124 58 237 / 0.35);
 }
 
 html.dark {
-  --brand-50:  #172554;
-  --brand-100: #1e3a8a;
-  --brand-500: #60a5fa;
-  --brand-600: #3b82f6;
-  --brand-700: #2563eb;
-  --accent-500: #3b82f6;
-  --accent-600: #2563eb;
+  --brand-50:   #1e1b3a;
+  --brand-100:  #2a2451;
+  --brand-300:  #8b76ff;
+  --brand-500:  #a78bfa;
+  --brand-600:  #8b5cf6;
+  --brand-700:  #7c3aed;
+  --accent-500: #818cf8;
+  --accent-600: #6366f1;
+  --gradient-brand: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+
   --success:   #22c55e;
   --warning:   #f59e0b;
   --danger:    #ef4444;
 
-  --surface:        #0f172a;
-  --surface-muted:  #111827;
-  --surface-hover:  #1e293b;
-  --border:         #1e293b;
-  --border-strong:  #334155;
-  --text:           #f1f5f9;
-  --text-muted:     #cbd5e1;
-  --text-faint:     #64748b;
-  --shadow-card:    0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.5);
+  --surface:        #0f0c24;
+  --surface-muted:  #14112b;
+  --surface-hover:  #1e1a3f;
+  --border:         #2a2451;
+  --border-strong:  #3d3672;
+  --text:           #f5f3ff;
+  --text-muted:     #c4b8e8;
+  --text-faint:     #6e6494;
+  --shadow-card:    0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px -6px rgb(0 0 0 / 0.6);
 }
 
 * { box-sizing: border-box; }
@@ -62,11 +68,17 @@ body {
   margin: 0;
 }
 
-/* No marketing gradients on the body — keep the canvas calm. */
-
 /* ---------- Components ---------- */
-.brand-gradient { background: var(--brand-600); }
-.brand-text { color: var(--brand-600); font-weight: 700; }
+.brand-gradient {
+  background: var(--gradient-brand);
+}
+.brand-text {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
 
 .card {
   background: var(--surface);
@@ -120,11 +132,11 @@ body {
   white-space: nowrap;
 }
 .btn {
-  background: var(--brand-600);
+  background: var(--gradient-brand);
   color: #fff;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  box-shadow: 0 4px 12px -4px rgb(124 58 237 / 0.45), 0 1px 2px rgb(30 27 75 / 0.08);
 }
-.btn:hover { background: var(--brand-700); }
+.btn:hover { background: var(--gradient-brand); filter: brightness(1.07); }
 .btn:active { transform: translateY(0); }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
 
@@ -163,7 +175,7 @@ body {
 .badge-warning  { background: rgb(245 158 11 / 0.10); color: #b45309; }
 .badge-danger   { background: rgb(239 68 68 / 0.10); color: #b91c1c; }
 .badge-neutral  { background: rgb(100 116 139 / 0.10); color: #475569; }
-.badge-brand    { background: rgb(37 99 235 / 0.10); color: var(--brand-700); }
+.badge-brand    { background: rgb(124 58 237 / 0.10); color: var(--brand-700); }
 html.dark .badge-success  { background: rgb(16 185 129 / 0.15); color: #34d399; }
 html.dark .badge-warning  { background: rgb(245 158 11 / 0.15); color: #fbbf24; }
 html.dark .badge-danger   { background: rgb(239 68 68 / 0.15); color: #fca5a5; }
@@ -196,13 +208,17 @@ html.dark .badge-brand    { background: rgb(99 102 241 / 0.20); color: #c7d2fe; 
 .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .stat-value { font-size: 1.875rem; font-weight: 600; line-height: 1.1; margin-top: 0.4rem; }
 .stat-icon  {
-  width: 2.25rem; height: 2.25rem;
-  border-radius: 8px;
+  width: 2.5rem; height: 2.5rem;
+  border-radius: 10px;
   display: inline-flex; align-items: center; justify-content: center;
-  background: rgb(37 99 235 / 0.10);
+  background: rgb(124 58 237 / 0.10);
   color: var(--brand-600);
 }
-.stat-icon [data-lucide] { width: 1.1rem; height: 1.1rem; }
+.stat-icon [data-lucide] { width: 1.15rem; height: 1.15rem; }
+.stat-icon-brand   { background: rgb(124 58 237 / 0.12); color: var(--brand-600); }
+.stat-icon-success { background: rgb(21 128 61 / 0.12);  color: var(--success); }
+.stat-icon-warning { background: rgb(180 83 9 / 0.14);   color: var(--warning); }
+.stat-icon-danger  { background: rgb(185 28 28 / 0.12);  color: var(--danger); }
 
 /* Tables */
 .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
@@ -477,21 +493,30 @@ html.dark .msg-row.user .avatar { background: var(--surface-hover); color: var(-
 /* Brand logo (re-usable everywhere) */
 .brand-logo {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 2rem; height: 2rem;
-  border-radius: 8px;
-  background: var(--brand-600);
+  width: 2.1rem; height: 2.1rem;
+  border-radius: 10px;
+  background: var(--gradient-brand);
   color: #fff;
   position: relative;
+  box-shadow: 0 4px 12px -4px rgb(124 58 237 / 0.5);
 }
-.brand-logo.lg { width: 2.4rem; height: 2.4rem; border-radius: 10px; }
-.brand-logo svg { width: 60%; height: 60%; }
+.brand-logo.lg  { width: 2.6rem; height: 2.6rem; border-radius: 12px; }
+.brand-logo.xl  { width: 3.2rem; height: 3.2rem; border-radius: 14px; }
+.brand-logo svg { width: 64%; height: 64%; }
+
 .brand-wordmark {
-  display: inline-flex; align-items: center; gap: 0.6rem;
-  font-weight: 700; letter-spacing: -0.01em;
+  display: inline-flex; align-items: center; gap: 0.65rem;
+  font-weight: 700; letter-spacing: -0.01em; font-size: 1.05rem;
   color: var(--text);
   text-decoration: none;
 }
-.brand-wordmark .brand-text { color: var(--brand-600); }
+.brand-wordmark .brand-text {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
 
 /* Bot message inline action buttons (copy / regenerate) */
 .bubble-actions {
@@ -522,40 +547,143 @@ html.dark .msg-row.user .avatar { background: var(--surface-hover); color: var(-
 .icon-btn.primary[disabled] { opacity: 0.4; cursor: not-allowed; }
 .icon-btn [data-lucide] { width: 1.05rem; height: 1.05rem; }
 
-/* Auth — centered card, no marketing panel. */
+/* Auth — split-screen marketing panel + card */
 .auth-page {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background:
+    radial-gradient(80% 60% at 15% 10%, #ddd6fe 0%, transparent 60%),
+    radial-gradient(60% 50% at 90% 80%, #c7d2fe 0%, transparent 65%),
+    linear-gradient(180deg, #f5f3ff 0%, #eef2ff 100%);
+}
+html.dark .auth-page {
+  background:
+    radial-gradient(80% 60% at 15% 10%, #2e2266 0%, transparent 60%),
+    radial-gradient(60% 50% at 90% 80%, #1e1b4b 0%, transparent 65%),
+    linear-gradient(180deg, #0b0820 0%, #100c30 100%);
+}
+@media (min-width: 960px) {
+  .auth-page { grid-template-columns: 1.15fr 1fr; }
+}
+
+.auth-marketing {
+  display: none;
+  padding: 3rem 3.5rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+@media (min-width: 960px) {
+  .auth-marketing { display: flex; }
+}
+.auth-marketing .brand-wordmark {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+.auth-marketing h1 {
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0;
+}
+.auth-marketing h1 .brand-text { white-space: nowrap; }
+.auth-marketing .lede {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  max-width: 34rem;
+}
+.auth-illu {
+  margin-top: 0.5rem;
+  display: flex;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+.auth-illu svg { width: min(360px, 90%); height: auto; }
+.auth-dots {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle, rgb(124 58 237 / 0.25) 1.5px, transparent 1.6px);
+  background-size: 32px 32px;
+  background-position: 0 0;
+  mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 75%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.auth-side {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem;
-  background: var(--surface-muted);
+  padding: 2.5rem 1.5rem;
 }
 .auth-card {
   width: 100%;
-  max-width: 26rem;
+  max-width: 28rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px -16px rgb(76 70 112 / 0.25);
+  padding: 2.25rem 2rem;
+  position: relative;
 }
-.auth-header {
-  display: flex; flex-direction: column; align-items: center;
-  margin-bottom: 1.5rem;
+.auth-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  border-radius: 16px 16px 0 0;
+  background: var(--gradient-brand);
 }
-.auth-header .brand-logo { margin-bottom: 0.75rem; }
+.auth-eyebrow {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
 .auth-header h1 {
-  font-size: 1.25rem; font-weight: 600; margin: 0;
+  font-size: 1.5rem; font-weight: 700; margin: 0;
   color: var(--text);
+  letter-spacing: -0.01em;
 }
-.auth-header p { font-size: 0.85rem; color: var(--text-muted); margin: 0.25rem 0 0; }
+.auth-header p {
+  font-size: 0.88rem; color: var(--text-muted);
+  margin: 0.4rem 0 0;
+  line-height: 1.5;
+}
 .auth-footer {
-  margin-top: 1.25rem; text-align: center;
-  font-size: 0.82rem; color: var(--text-muted);
+  margin-top: 1.5rem; text-align: center;
+  font-size: 0.85rem; color: var(--text-muted);
 }
-.auth-footer a { color: var(--brand-600); font-weight: 500; text-decoration: none; }
+.auth-footer a {
+  color: var(--brand-600);
+  font-weight: 600;
+  text-decoration: none;
+}
 .auth-footer a:hover { text-decoration: underline; }
+.auth-meta {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+}
+.auth-meta span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.auth-meta span::before {
+  content: ""; width: 4px; height: 4px; border-radius: 9999px;
+  background: var(--brand-500);
+}
+.auth-meta span:first-child::before { display: none; }
 
 /* Empty-state + suggestion cards (shown on a fresh chat) */
 .empty-state {

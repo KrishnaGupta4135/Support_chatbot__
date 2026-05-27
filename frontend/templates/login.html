@@ -1,52 +1,97 @@
 {% extends "base.html" %}
 {% import "_brand.html" as brand %}
-{% block title %}Sign in · Nova Desk{% endblock %}
+{% block title %}Sign in · Retriva{% endblock %}
 {% block layout %}
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="auth-header">
-        {{ brand.logo(size='lg') }}
-        <h1>Sign in to Nova Desk</h1>
-        <p>Use your account credentials to continue.</p>
+    <section class="auth-marketing">
+      <div class="auth-dots"></div>
+      <a href="{{ url_for('chat.index') }}" class="brand-wordmark">{{ brand.wordmark(size='xl') }}</a>
+      <h1>Turn your knowledge base<br/>into a <span class="brand-text">24/7 AI assistant.</span></h1>
+      <p class="lede">
+        Retriva is a no-code platform to build a chatbot trained on your own
+        documents. Deploy in minutes, answer customer questions around the
+        clock, and turn conversations into pipeline.
+      </p>
+      {{ brand.mascot() }}
+    </section>
+
+    <section class="auth-side">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-eyebrow">Welcome back</div>
+          <h1>Sign in to your account</h1>
+          <p>Enter your credentials to access your Retriva workspace.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom:1rem">
+              {% for category, msg in messages %}
+                <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
+                  <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
+                  <div>{{ msg }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="next" value="{{ next or '' }}" />
+          <label style="display:block;margin-bottom:0.9rem">
+            <span style="font-size:0.78rem;font-weight:600;display:block;margin-bottom:0.4rem;color:var(--text-muted)">Email</span>
+            <div class="input-icon">
+              <i data-lucide="mail"></i>
+              <input class="input" type="email" name="email" required autocomplete="email"
+                     value="{{ email or '' }}" placeholder="you@example.com" />
+            </div>
+          </label>
+          <label style="display:block;margin-bottom:0.75rem">
+            <span style="font-size:0.78rem;font-weight:600;display:block;margin-bottom:0.4rem;color:var(--text-muted)">Password</span>
+            <div class="input-icon">
+              <i data-lucide="lock"></i>
+              <input class="input" type="password" name="password" required autocomplete="current-password"
+                     placeholder="••••••••" id="auth-password" />
+              <button type="button" class="icon-btn" tabindex="-1"
+                      style="position:absolute;right:0.3rem;top:50%;transform:translateY(-50%);background:transparent;border:0"
+                      onclick="togglePw('auth-password', this)" title="Show password">
+                <i data-lucide="eye-off"></i>
+              </button>
+            </div>
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;font-size:0.82rem">
+            <label style="display:inline-flex;align-items:center;gap:0.4rem;color:var(--text-muted)">
+              <input type="checkbox" name="remember" /> Remember me
+            </label>
+            <a href="#" style="color:var(--brand-600);text-decoration:none;font-weight:600">Forgot password?</a>
+          </div>
+          <button class="btn" type="submit" style="width:100%;justify-content:center;padding:0.7rem">
+            Login
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          Don't have an account? <a href="{{ url_for('auth.register') }}">Create one</a>
+        </div>
+
+        <div class="auth-meta">
+          <span>Secure</span>
+          <span>Encrypted</span>
+          <span>Privacy-first</span>
+        </div>
       </div>
-
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div style="margin-bottom:1rem">
-            {% for category, msg in messages %}
-              <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
-                <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
-                <div>{{ msg }}</div>
-              </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
-
-      <form method="post" action="{{ url_for('auth.login') }}">
-        <input type="hidden" name="next" value="{{ next or '' }}" />
-        <label style="display:block;margin-bottom:0.85rem">
-          <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Email</span>
-          <div class="input-icon">
-            <i data-lucide="mail"></i>
-            <input class="input" type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" />
-          </div>
-        </label>
-        <label style="display:block;margin-bottom:1.25rem">
-          <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Password</span>
-          <div class="input-icon">
-            <i data-lucide="lock"></i>
-            <input class="input" type="password" name="password" required placeholder="••••••••" />
-          </div>
-        </label>
-        <button class="btn" type="submit" style="width:100%">
-          <i data-lucide="log-in"></i> Sign in
-        </button>
-      </form>
-
-      <div class="auth-footer">
-        Don't have an account? <a href="{{ url_for('auth.register') }}">Create one</a>
-      </div>
-    </div>
+    </section>
   </div>
+{% endblock %}
+{% block scripts %}
+  <script>
+    function togglePw(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.type = el.type === 'password' ? 'text' : 'password';
+      const i = btn.querySelector('[data-lucide]');
+      if (i) i.setAttribute('data-lucide', el.type === 'password' ? 'eye-off' : 'eye');
+      if (window.renderIcons) window.renderIcons();
+    }
+  </script>
 {% endblock %}

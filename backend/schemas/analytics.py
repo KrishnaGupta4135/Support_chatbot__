@@ -20,3 +20,31 @@ class AnalyticsOverview(BaseModel):
     daily_active_users: int
     top_intents: List[AnalyticsCounter]
     top_unanswered: List[AnalyticsCounter]
+
+
+class TimeBucket(BaseModel):
+    """One row of a time-series chart."""
+
+    date: str   # ISO date "YYYY-MM-DD"
+    value: float
+    count: int = 0
+
+
+class CommerceOverview(BaseModel):
+    """Aggregates over the commerce tables — feeds the admin dashboard charts."""
+
+    total_customers: int
+    total_orders: int
+    total_revenue: float
+    open_orders: int          # pending + processing
+    in_transit: int           # shipped (not yet delivered)
+    delivered_last_30d: int
+
+    orders_by_status: List[AnalyticsCounter]   # status -> count
+    revenue_by_status: List[AnalyticsCounter]  # status -> sum(total)
+    sales_over_time: List[TimeBucket]          # daily revenue last N days
+    new_customers_over_time: List[TimeBucket]
+    top_products: List[AnalyticsCounter]       # name -> qty sold
+    top_revenue_products: List[AnalyticsCounter]  # name -> revenue
+    top_countries: List[AnalyticsCounter]
+

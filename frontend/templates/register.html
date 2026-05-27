@@ -1,58 +1,79 @@
 {% extends "base.html" %}
 {% import "_brand.html" as brand %}
-{% block title %}Create account · Nova Desk{% endblock %}
+{% block title %}Create account · Retriva{% endblock %}
 {% block layout %}
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="auth-header">
-        {{ brand.logo(size='lg') }}
-        <h1>Create your account</h1>
-        <p>Sign up to access Nova Desk.</p>
+    <section class="auth-marketing">
+      <div class="auth-dots"></div>
+      <a href="{{ url_for('chat.index') }}" class="brand-wordmark">{{ brand.wordmark(size='xl') }}</a>
+      <h1>Build your AI assistant<br/>in <span class="brand-text">a few minutes.</span></h1>
+      <p class="lede">
+        Upload your knowledge base, connect a channel, and let Retriva handle
+        the front line. Your team focuses on the conversations that matter.
+      </p>
+      {{ brand.mascot() }}
+    </section>
+
+    <section class="auth-side">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="auth-eyebrow">Get started</div>
+          <h1>Create your account</h1>
+          <p>Spin up a Retriva workspace — no credit card required.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="margin-bottom:1rem">
+              {% for category, msg in messages %}
+                <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
+                  <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
+                  <div>{{ msg }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('auth.register') }}">
+          <label style="display:block;margin-bottom:0.9rem">
+            <span style="font-size:0.78rem;font-weight:600;display:block;margin-bottom:0.4rem;color:var(--text-muted)">Full name</span>
+            <div class="input-icon">
+              <i data-lucide="user"></i>
+              <input class="input" name="name" required value="{{ name or '' }}" placeholder="Jane Doe" />
+            </div>
+          </label>
+          <label style="display:block;margin-bottom:0.9rem">
+            <span style="font-size:0.78rem;font-weight:600;display:block;margin-bottom:0.4rem;color:var(--text-muted)">Email</span>
+            <div class="input-icon">
+              <i data-lucide="mail"></i>
+              <input class="input" type="email" name="email" required autocomplete="email"
+                     value="{{ email or '' }}" placeholder="you@example.com" />
+            </div>
+          </label>
+          <label style="display:block;margin-bottom:1.25rem">
+            <span style="font-size:0.78rem;font-weight:600;display:block;margin-bottom:0.4rem;color:var(--text-muted)">Password</span>
+            <div class="input-icon">
+              <i data-lucide="lock"></i>
+              <input class="input" type="password" name="password" minlength="8" required
+                     autocomplete="new-password" placeholder="At least 8 characters" />
+            </div>
+          </label>
+          <button class="btn" type="submit" style="width:100%;justify-content:center;padding:0.7rem">
+            Create account
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </div>
+
+        <div class="auth-meta">
+          <span>Secure</span>
+          <span>Encrypted</span>
+          <span>Privacy-first</span>
+        </div>
       </div>
-
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div style="margin-bottom:1rem">
-            {% for category, msg in messages %}
-              <div class="flash flash-{{ 'error' if category == 'error' else 'info' }}">
-                <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" style="width:1rem;height:1rem;flex:0 0 auto;margin-top:1px"></i>
-                <div>{{ msg }}</div>
-              </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
-
-      <form method="post" action="{{ url_for('auth.register') }}">
-        <label style="display:block;margin-bottom:0.85rem">
-          <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Full name</span>
-          <div class="input-icon">
-            <i data-lucide="user"></i>
-            <input class="input" name="name" required value="{{ name or '' }}" placeholder="Jane Doe" />
-          </div>
-        </label>
-        <label style="display:block;margin-bottom:0.85rem">
-          <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Email</span>
-          <div class="input-icon">
-            <i data-lucide="mail"></i>
-            <input class="input" type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" />
-          </div>
-        </label>
-        <label style="display:block;margin-bottom:1.25rem">
-          <span style="font-size:0.8rem;font-weight:500;display:block;margin-bottom:0.35rem">Password</span>
-          <div class="input-icon">
-            <i data-lucide="lock"></i>
-            <input class="input" type="password" name="password" minlength="8" required placeholder="at least 8 characters" />
-          </div>
-        </label>
-        <button class="btn" type="submit" style="width:100%">
-          <i data-lucide="user-plus"></i> Create account
-        </button>
-      </form>
-
-      <div class="auth-footer">
-        Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
-      </div>
-    </div>
+    </section>
   </div>
 {% endblock %}

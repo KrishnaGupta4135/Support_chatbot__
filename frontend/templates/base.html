@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{% block title %}Nova Desk · AI helpdesk{% endblock %}</title>
+    <title>{% block title %}Retriva · AI helpdesk{% endblock %}</title>
     <meta name="description" content="{{ brand.tagline() }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,7 +21,7 @@
       tailwind.config = { darkMode: "class" };
     </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-    <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234f46e5'/><stop offset='1' stop-color='%237c3aed'/></linearGradient></defs><path fill='url(%23g)' d='M12 2a9 9 0 0 0-9 9v4a4 4 0 0 0 4 4h1v-7H4v-1a8 8 0 1 1 16 0v1h-4v7h1a4 4 0 0 0 4-4v-4a9 9 0 0 0-9-9Z'/></svg>" />
+    <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237c3aed'/><stop offset='1' stop-color='%234f46e5'/></linearGradient></defs><rect x='4' y='7' width='24' height='20' rx='6' fill='url(%23g)'/><circle cx='13' cy='17' r='2.2' fill='%23fff'/><circle cx='21' cy='17' r='2.2' fill='%23fff'/><path d='M13 21 Q17 23.5 21 21' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/><path d='M16 4 V7' stroke='url(%23g)' stroke-width='2.5' stroke-linecap='round'/><circle cx='16' cy='4' r='1.6' fill='%237c3aed'/></svg>" />
   </head>
   <body>
     {% block layout %}

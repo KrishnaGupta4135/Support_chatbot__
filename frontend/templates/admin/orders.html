@@ -1,0 +1,84 @@
+{% extends "admin/layout.html" %}
+{% block title %}Orders · Admin{% endblock %}
+{% block crumb %}Commerce{% endblock %}
+{% block page_title %}Orders{% endblock %}
+{% block admin_content %}
+  {% set status_map = {
+    'pending':    'warning',
+    'paid':       'brand',
+    'processing': 'brand',
+    'shipped':    'brand',
+    'delivered':  'success',
+    'cancelled':  'danger',
+    'refunded':   'neutral',
+  } %}
+
+  <div class="card" style="overflow:hidden">
+    <div style="padding:0.85rem 1rem;border-bottom:1px solid var(--border);display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap">
+      <form method="get" style="flex:1;display:flex;gap:0.5rem;min-width:280px">
+        <div class="input-icon" style="flex:1">
+          <i data-lucide="search"></i>
+          <input class="input" name="q" value="{{ q }}" placeholder="Search order number…" />
+        </div>
+        <select class="select" name="status" onchange="this.form.submit()" style="max-width:180px">
+          <option value="">All statuses</option>
+          {% for s in order_statuses %}
+            <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn-secondary" type="submit"><i data-lucide="filter"></i> Filter</button>
+        {% if q or status %}
+          <a class="btn-ghost" href="{{ url_for('admin.orders') }}"><i data-lucide="x"></i> Clear</a>
+        {% endif %}
+      </form>
+      <span class="badge badge-neutral"><span class="dot"></span>{{ orders|length }} shown</span>
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Placed</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td style="font-family:ui-monospace,monospace;font-size:0.85rem;font-weight:600">{{ o.order_number }}</td>
+            <td>
+              <div style="line-height:1.2">
+                <a href="{{ url_for('admin.customer_detail', customer_id=o.customer_id) }}"
+                   style="font-weight:500;color:var(--text);text-decoration:none">
+                  {{ o.customer_name or '—' }}
+                </a>
+                <div class="muted" style="font-size:0.78rem">{{ o.customer_email or '' }}</div>
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-{{ status_map.get(o.status, 'neutral') }}">
+                <span class="dot"></span>{{ o.status }}
+              </span>
+            </td>
+            <td>{{ o.item_count }}</td>
+            <td style="font-variant-numeric:tabular-nums;font-weight:600">${{ '%.2f' % o.total_amount }}</td>
+            <td class="muted">
+              {{ o.placed_at[:10] if o.placed_at is string else o.placed_at.strftime('%Y-%m-%d') }}
+            </td>
+            <td style="text-align:right">
+              <a class="btn-ghost" href="{{ url_for('admin.order_detail', order_id=o.id) }}">
+                <i data-lucide="arrow-right"></i>
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="muted" style="padding:2rem;text-align:center">No orders match the current filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

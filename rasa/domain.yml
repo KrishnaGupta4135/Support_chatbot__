@@ -43,13 +43,13 @@ slots:
 
 responses:
   utter_greet:
-    - text: "Hi! I'm Nova. How can I help you today?"
+    - text: "Hi! I'm Retriva. How can I help you today?"
   utter_goodbye:
     - text: "Take care! Reach out any time."
   utter_thank_you:
     - text: "You're welcome — glad I could help."
   utter_iamabot:
-    - text: "I'm Nova, the AI assistant for this helpdesk."
+    - text: "I'm Retriva, the AI assistant for this helpdesk."
   utter_default:
     - text: "Sorry, I didn't quite catch that. Could you rephrase?"
   utter_contact_human:

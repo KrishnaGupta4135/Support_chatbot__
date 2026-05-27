@@ -1,5 +1,5 @@
 /**
- * Nova Desk chat client.
+ * Retriva chat client.
  *
  * Talks exclusively to the Flask routes under /chat/*, which proxy to the
  * FastAPI backend. Keeps the same wire-format used today (do not change the
@@ -138,7 +138,7 @@
     meta.className = "faint";
     meta.style.fontSize = "0.68rem";
     meta.style.marginTop = "0.3rem";
-    const who = isUser ? "You" : isAgent ? "Live agent" : "Nova";
+    const who = isUser ? "You" : isAgent ? "Live agent" : "Retriva";
     meta.textContent = who + " · " + timeLabel(msg.timestamp || new Date().toISOString());
     bubbleWrap.appendChild(meta);
 
@@ -240,7 +240,7 @@
         }
       } else {
         showEmpty();
-        if (activeTitle) activeTitle.textContent = "Nova · AI assistant";
+        if (activeTitle) activeTitle.textContent = "Retriva · AI assistant";
       }
     } catch (err) {
       console.error("history failed", err);
@@ -303,7 +303,7 @@
       return;
     }
     if (!items.length) {
-      convListEl.innerHTML = '<div class="conv-empty"><i data-lucide="message-square-plus" style="width:1.2rem;height:1.2rem"></i><div style="margin-top:0.4rem">No chats yet. Say hi to Nova \u2192</div></div>';
+      convListEl.innerHTML = '<div class="conv-empty"><i data-lucide="message-square-plus" style="width:1.2rem;height:1.2rem"></i><div style="margin-top:0.4rem">No chats yet. Say hi to Retriva \u2192</div></div>';
       if (window.renderIcons) window.renderIcons();
       return;
     }
@@ -392,7 +392,7 @@
       if (resp.ok && data.session_id) {
         activeSid = data.session_id;
         if (activeSidEl) activeSidEl.textContent = activeSid.slice(0, 12) + "…";
-        if (activeTitle) activeTitle.textContent = "Nova · AI assistant";
+        if (activeTitle) activeTitle.textContent = "Retriva · AI assistant";
         clearMessages();
         loadConversations();
         inputEl.focus();
@@ -471,7 +471,7 @@
         uploadStatus.innerHTML =
           '<span style="color:var(--success)"><i data-lucide="check-circle-2" style="width:.9rem;height:.9rem;vertical-align:-2px"></i> ' +
           escapeHtml(data.filename || file.name) +
-          " uploaded — Nova is indexing it now.</span>";
+          " uploaded — Retriva is indexing it now.</span>";
         if (window.renderIcons) window.renderIcons();
       } catch (err) {
         uploadStatus.textContent = "Upload failed: " + err.message;

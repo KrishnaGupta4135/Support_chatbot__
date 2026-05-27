@@ -1,0 +1,94 @@
+{% extends "admin/layout.html" %}
+{% block title %}Customers · Admin{% endblock %}
+{% block crumb %}Commerce{% endblock %}
+{% block page_title %}Customers{% endblock %}
+{% block admin_content %}
+  <div style="display:grid;grid-template-columns:1fr 1.8fr;gap:1.25rem">
+    <form class="card" style="padding:1.25rem;align-self:start" method="post" action="{{ url_for('admin.customers_create') }}">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem">
+        <i data-lucide="user-plus" style="width:1.05rem;height:1.05rem;color:var(--brand-600);vertical-align:-2px"></i>
+        Add customer
+      </h3>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Full name</span>
+        <input class="input" name="name" required placeholder="Jane Doe" />
+      </label>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Email</span>
+        <input class="input" type="email" name="email" required placeholder="jane@example.com" />
+      </label>
+      <label style="display:block;margin-bottom:0.65rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Phone</span>
+        <input class="input" name="phone" placeholder="+1 555 0100" />
+      </label>
+      <label style="display:block;margin-bottom:1rem">
+        <span style="font-size:0.78rem;font-weight:500;display:block;margin-bottom:0.3rem">Country</span>
+        <input class="input" name="country" placeholder="United States" />
+      </label>
+      <button class="btn" style="width:100%;justify-content:center">
+        <i data-lucide="check"></i> Create customer
+      </button>
+    </form>
+
+    <div class="card" style="overflow:hidden">
+      <div style="padding:0.85rem 1rem;border-bottom:1px solid var(--border);display:flex;gap:0.6rem;align-items:center">
+        <form method="get" style="flex:1;display:flex;gap:0.5rem">
+          <div class="input-icon" style="flex:1">
+            <i data-lucide="search"></i>
+            <input class="input" name="q" value="{{ q }}" placeholder="Search by name or email…" />
+          </div>
+          <button class="btn-secondary" type="submit"><i data-lucide="filter"></i> Search</button>
+          {% if q %}<a class="btn-ghost" href="{{ url_for('admin.customers') }}"><i data-lucide="x"></i> Clear</a>{% endif %}
+        </form>
+        <span class="badge badge-neutral"><span class="dot"></span>{{ customers|length }} total</span>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Country</th>
+            <th>Orders</th>
+            <th>Lifetime value</th>
+            <th>Last order</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:0.6rem">
+                  <span class="avatar">{{ (c.name or c.email)[:1]|upper }}</span>
+                  <div style="line-height:1.2">
+                    <a href="{{ url_for('admin.customer_detail', customer_id=c.id) }}"
+                       style="font-weight:600;color:var(--text);text-decoration:none">{{ c.name }}</a>
+                    <div class="muted" style="font-size:0.78rem">{{ c.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">{{ c.country or '—' }}</td>
+              <td>
+                <span class="badge {% if c.order_count %}badge-brand{% else %}badge-neutral{% endif %}">
+                  <span class="dot"></span>{{ c.order_count }}
+                </span>
+              </td>
+              <td style="font-variant-numeric:tabular-nums">${{ '%.2f' % c.lifetime_value }}</td>
+              <td class="muted">
+                {% if c.last_order_at %}
+                  {{ c.last_order_at[:10] if c.last_order_at is string else c.last_order_at.strftime('%Y-%m-%d') }}
+                {% else %}—{% endif %}
+              </td>
+              <td style="text-align:right">
+                <a class="btn-ghost" href="{{ url_for('admin.customer_detail', customer_id=c.id) }}">
+                  <i data-lucide="arrow-right"></i>
+                </a>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="muted" style="padding:2rem;text-align:center">No customers yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
