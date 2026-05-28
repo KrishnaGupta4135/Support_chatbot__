@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "_brand.html" as brand %}
-{% block title %}Chat · Retriva{% endblock %}
+{% block title %}Chat · Nova Desk{% endblock %}
 {% block content %}
   <div class="chat-workspace">
     {# ──────────── Conversation sidebar ──────────── #}
@@ -34,7 +34,7 @@
       <div class="chat-header">
         {{ brand.logo(size='lg') }}
         <div>
-            <div style="font-weight:600;font-size:0.95rem" id="active-title">Retriva Assistant</div>
+            <div style="font-weight:600;font-size:0.95rem" id="active-title">Nova Assistant</div>
           <div class="chat-status"><span class="pulse"></span> Online</div>
         </div>
         <div style="margin-left:auto;display:flex;gap:0.4rem">
@@ -83,7 +83,7 @@
               <i data-lucide="paperclip"></i>
               <input id="file-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,.xlsx" style="display:none" />
             </label>
-            <textarea id="message-input" placeholder="Send a message to Retriva…" rows="1" autocomplete="off"></textarea>
+            <textarea id="message-input" placeholder="Send a message to Nova…" rows="1" autocomplete="off"></textarea>
             <button id="send-btn" class="icon-btn primary" type="submit" title="Send (Enter)">
               <i data-lucide="send-horizontal"></i>
             </button>

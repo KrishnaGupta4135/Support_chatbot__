@@ -1,9 +1,9 @@
-{# Reusable Retriva brand pieces. Import once in a template:
+{# Reusable Nova Desk brand pieces. Import once in a template:
        {% import "_brand.html" as brand %}
    Then use:
        {{ brand.logo() }}             → glyph only
        {{ brand.logo(size='lg') }}    → larger glyph
-       {{ brand.wordmark() }}         → glyph + "Retriva"
+       {{ brand.wordmark() }}         → glyph + "Nova Desk"
        {{ brand.mascot() }}           → big robot illustration (auth marketing panel)
    The product name lives in one place so renaming later is a one-liner.
 #}
@@ -29,10 +29,10 @@
 
 {% macro wordmark(size='') -%}
   {{ logo(size) }}
-  <span>Retr<span class="brand-text">iva</span></span>
+  <span>Nova<span class="brand-text">Desk</span></span>
 {%- endmacro %}
 
-{% macro tagline() -%}Turn your knowledge base into a 24/7 AI assistant.{%- endmacro %}
+{% macro tagline() -%}Your AI helpdesk, on call 24/7.{%- endmacro %}
 
 {# Hero robot mascot for the auth/marketing panels. Pure inline SVG so we
    don't need to ship a binary asset. #}

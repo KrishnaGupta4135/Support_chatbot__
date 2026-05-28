@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% import "_brand.html" as brand %}
-{% block title %}Create account · Retriva{% endblock %}
+{% block title %}Create account · Nova Desk{% endblock %}
 {% block layout %}
   <div class="auth-page">
     <section class="auth-marketing">
       <div class="auth-dots"></div>
       <a href="{{ url_for('chat.index') }}" class="brand-wordmark">{{ brand.wordmark(size='xl') }}</a>
-      <h1>Build your AI assistant<br/>in <span class="brand-text">a few minutes.</span></h1>
+      <h1>Your AI helpdesk,<br/>on call <span class="brand-text">24/7.</span></h1>
       <p class="lede">
-        Upload your knowledge base, connect a channel, and let Retriva handle
+        Upload your knowledge base, connect a channel, and let Nova Desk handle
         the front line. Your team focuses on the conversations that matter.
       </p>
       {{ brand.mascot() }}
@@ -19,7 +19,7 @@
         <div class="auth-header">
           <div class="auth-eyebrow">Get started</div>
           <h1>Create your account</h1>
-          <p>Spin up a Retriva workspace — no credit card required.</p>
+          <p>Spin up a Nova Desk workspace — no credit card required.</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}

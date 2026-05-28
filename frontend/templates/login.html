@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% import "_brand.html" as brand %}
-{% block title %}Sign in · Retriva{% endblock %}
+{% block title %}Sign in · Nova Desk{% endblock %}
 {% block layout %}
   <div class="auth-page">
     <section class="auth-marketing">
       <div class="auth-dots"></div>
       <a href="{{ url_for('chat.index') }}" class="brand-wordmark">{{ brand.wordmark(size='xl') }}</a>
-      <h1>Turn your knowledge base<br/>into a <span class="brand-text">24/7 AI assistant.</span></h1>
+      <h1>Your AI helpdesk,<br/>on call <span class="brand-text">24/7.</span></h1>
       <p class="lede">
-        Retriva is a no-code platform to build a chatbot trained on your own
+        Nova Desk is a no-code platform to build a chatbot trained on your own
         documents. Deploy in minutes, answer customer questions around the
         clock, and turn conversations into pipeline.
       </p>
@@ -20,7 +20,7 @@
         <div class="auth-header">
           <div class="auth-eyebrow">Welcome back</div>
           <h1>Sign in to your account</h1>
-          <p>Enter your credentials to access your Retriva workspace.</p>
+          <p>Enter your credentials to access your Nova Desk workspace.</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}

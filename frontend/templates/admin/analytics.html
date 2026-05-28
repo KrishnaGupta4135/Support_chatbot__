@@ -54,9 +54,11 @@
             </div>
             <i data-lucide="line-chart" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
           </div>
-          <canvas id="anSales" height="120"
-                  data-labels='{{ commerce.sales_over_time | map(attribute="date") | list | tojson }}'
-                  data-values='{{ commerce.sales_over_time | map(attribute="value") | list | tojson }}'></canvas>
+          <div class="chart-box">
+            <canvas id="anSales"
+                    data-labels='{{ commerce.sales_over_time | map(attribute="date") | list | tojson }}'
+                    data-values='{{ commerce.sales_over_time | map(attribute="value") | list | tojson }}'></canvas>
+          </div>
         </div>
 
         <div class="card" style="padding:1.25rem">
@@ -64,9 +66,11 @@
             <h3 style="font-size:0.95rem;font-weight:600">Revenue by status</h3>
             <i data-lucide="pie-chart" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
           </div>
-          <canvas id="anRevByStatus" height="200"
-                  data-labels='{{ commerce.revenue_by_status | map(attribute="label") | list | tojson }}'
-                  data-values='{{ commerce.revenue_by_status | map(attribute="value") | list | tojson }}'></canvas>
+          <div class="chart-box">
+            <canvas id="anRevByStatus"
+                    data-labels='{{ commerce.revenue_by_status | map(attribute="label") | list | tojson }}'
+                    data-values='{{ commerce.revenue_by_status | map(attribute="value") | list | tojson }}'></canvas>
+          </div>
         </div>
       </div>
 
@@ -76,9 +80,11 @@
             <h3 style="font-size:0.95rem;font-weight:600">Order pipeline</h3>
             <i data-lucide="layers" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
           </div>
-          <canvas id="anOrderStatus" height="200"
-                  data-labels='{{ commerce.orders_by_status | map(attribute="label") | list | tojson }}'
-                  data-values='{{ commerce.orders_by_status | map(attribute="value") | list | tojson }}'></canvas>
+          <div class="chart-box">
+            <canvas id="anOrderStatus"
+                    data-labels='{{ commerce.orders_by_status | map(attribute="label") | list | tojson }}'
+                    data-values='{{ commerce.orders_by_status | map(attribute="value") | list | tojson }}'></canvas>
+          </div>
         </div>
 
         <div class="card" style="padding:1.25rem">
@@ -86,9 +92,11 @@
             <h3 style="font-size:0.95rem;font-weight:600">Top products · revenue</h3>
             <i data-lucide="bar-chart-2" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
           </div>
-          <canvas id="anTopRev" height="200"
-                  data-labels='{{ commerce.top_revenue_products | map(attribute="label") | list | tojson }}'
-                  data-values='{{ commerce.top_revenue_products | map(attribute="value") | list | tojson }}'></canvas>
+          <div class="chart-box">
+            <canvas id="anTopRev"
+                    data-labels='{{ commerce.top_revenue_products | map(attribute="label") | list | tojson }}'
+                    data-values='{{ commerce.top_revenue_products | map(attribute="value") | list | tojson }}'></canvas>
+          </div>
         </div>
 
         <div class="card" style="padding:1.25rem">
@@ -96,9 +104,11 @@
             <h3 style="font-size:0.95rem;font-weight:600">Customers by country</h3>
             <i data-lucide="globe-2" style="color:var(--brand-600);width:1.05rem;height:1.05rem"></i>
           </div>
-          <canvas id="anCountries" height="200"
-                  data-labels='{{ commerce.top_countries | map(attribute="label") | list | tojson }}'
-                  data-values='{{ commerce.top_countries | map(attribute="value") | list | tojson }}'></canvas>
+          <div class="chart-box">
+            <canvas id="anCountries"
+                    data-labels='{{ commerce.top_countries | map(attribute="label") | list | tojson }}'
+                    data-values='{{ commerce.top_countries | map(attribute="value") | list | tojson }}'></canvas>
+          </div>
         </div>
       </div>
     {% endif %}
@@ -152,12 +162,13 @@
 {% block admin_scripts %}
   <script src="{{ url_for('static', filename='js/admin_charts.js') }}"></script>
   <script>
-    if (window.RetrivaCharts) {
-      RetrivaCharts.lineChart("anSales",        { color: "#7c3aed", fill: true,  valuePrefix: "$" });
-      RetrivaCharts.doughnutChart("anRevByStatus");
-      RetrivaCharts.doughnutChart("anOrderStatus");
-      RetrivaCharts.barChart("anTopRev",        { horizontal: true });
-      RetrivaCharts.barChart("anCountries",     { horizontal: true });
-    }
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!window.NovaCharts) return;
+      NovaCharts.lineChart("anSales",        { color: "#7c3aed", fill: true, valuePrefix: "$" });
+      NovaCharts.doughnutChart("anRevByStatus");
+      NovaCharts.doughnutChart("anOrderStatus");
+      NovaCharts.barChart("anTopRev",        { horizontal: true });
+      NovaCharts.barChart("anCountries",     { horizontal: true });
+    });
   </script>
 {% endblock %}
